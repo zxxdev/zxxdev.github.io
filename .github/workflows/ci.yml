@@ -50,8 +50,9 @@ jobs:
       - name: Type check
         run: pnpm check
 
+      # The JUnit report feeds the progress badge (progress.yml), with the browser tests'.
       - name: Unit tests
-        run: pnpm test
+        run: pnpm test --reporter=default --reporter=junit --outputFile.junit=reports/unit.xml
 
       # The build asks the GitHub API for each project's data. This run's own token
       # (read-only here, see "permissions" above) raises the rate limit; if the API
@@ -60,3 +61,79 @@ jobs:
         run: pnpm build
         env:
           GITHUB_TOKEN: ${{ github.token }}
+
+      # The browser job tests exactly this build, and counts these unit tests.
+      - name: Keep the built site and the unit test report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: |
+            dist
+            reports/unit.xml
+          retention-days: 3
+          if-no-files-found: error
+
+  browser:
+    name: Browser tests and Lighthouse
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Get the built site and the unit test report
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+
+      # The browser build that matches the installed Playwright, from Playwright's own download site.
+      - name: Install the browser
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: End-to-end and accessibility tests
+        run: pnpm test:e2e
+
+      # Three runs per page; fails if the median run scores under 95 in any category.
+      - name: Lighthouse
+        if: ${{ !cancelled() }}
+        run: pnpm lighthouse
+
+      - name: Lighthouse badges
+        if: ${{ !cancelled() }}
+        run: pnpm lighthouse:badges
+
+      # Checks the catalog and that every test tag names an item (strict).
+      # The badges themselves are published by the deployment.
+      - name: Progress
+        id: progress
+        if: ${{ !cancelled() }}
+        uses: zxxdev/roadmap-badges@bb3b5f5982be60d0204e56e03c23384ea5742c30 # main, 2026-11-30
+        with:
+          reports: |
+            reports/unit.xml
+            reports/e2e.xml
+          strict: "true"
+          output: reports/badges
+
+      - name: Keep the reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: quality-reports
+          path: reports
+          retention-days: 14

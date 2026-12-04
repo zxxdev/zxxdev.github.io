@@ -21,7 +21,7 @@ jobs:
   build:
     name: Build site
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -48,6 +48,37 @@ jobs:
         run: pnpm build
         env:
           GITHUB_TOKEN: ${{ github.token }}
+
+      # The badges are measured on the site that is about to be published, so the tests run
+      # again here: the daily rebuild can bring new projects that no pull request tested.
+      # A failing test stops the deployment and the published site stays as it was.
+      - name: Unit tests
+        run: pnpm test --reporter=default --reporter=junit --outputFile.junit=reports/unit.xml
+
+      - name: Install the browser
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: End-to-end and accessibility tests
+        run: pnpm test:e2e
+
+      # Measured, not enforced: pull requests enforce the budget. A score that drops
+      # here (a new project's cover, for instance) shows on the badge instead of
+      # blocking the daily rebuild.
+      - name: Lighthouse
+        run: pnpm exec lhci collect && pnpm exec lhci upload
+
+      # Published with the site, under /quality/: the README's badges read them there.
+      - name: Lighthouse badges
+        run: pnpm lighthouse:badges reports/lighthouse/manifest.json dist/quality
+
+      - name: Progress badges, map and report
+        uses: zxxdev/roadmap-badges@bb3b5f5982be60d0204e56e03c23384ea5742c30 # main, 2026-11-30
+        with:
+          reports: |
+            reports/unit.xml
+            reports/e2e.xml
+          strict: "true"
+          output: dist/quality
 
       - name: Upload site
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
