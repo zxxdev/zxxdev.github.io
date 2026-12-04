@@ -103,7 +103,9 @@ test.describe("the project filter", () => {
     const cards = page.locator("[data-project-list] > [data-technologies]");
     await expect(cards.locator("visible=true")).toHaveCount(await cards.count());
     await expect(
-      page.getByRole("group", { name: "Filter by technology" }).getByRole("button", { name: "All" }),
+      page
+        .getByRole("group", { name: "Filter by technology" })
+        .getByRole("button", { name: "All" }),
     ).toHaveAttribute("aria-pressed", "true");
   });
 });

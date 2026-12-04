@@ -41,6 +41,15 @@ export interface EndpointBadge {
   readonly color: string;
 }
 
+/**
+ * A 0–1 score as a whole percentage, rounded down, so a badge never shows 95
+ * for a page that the 0.95 budget would fail. The tiny addition absorbs
+ * floating point: 0.29 * 100 is 28.999…, which must still show 29.
+ */
+export function toPercent(score: number): number {
+  return Math.floor(score * 100 + 1e-9);
+}
+
 function isScore(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 1;
 }
@@ -92,7 +101,7 @@ export function lowestScores(runs: readonly Run[]): Lowest[] {
     if (lowest === undefined) throw new Error("no representative runs");
     return {
       category,
-      score: Math.floor(lowest.summary[category] * 100 + 1e-9),
+      score: toPercent(lowest.summary[category]),
       url: lowest.url,
     };
   });
@@ -101,7 +110,12 @@ export function lowestScores(runs: readonly Run[]): Lowest[] {
 /** Lighthouse's own colours: 90 to 100 good, 50 to 89 needs work, below 50 poor. */
 export function badgeFor({ category, score }: Lowest): EndpointBadge {
   const color = score >= 90 ? "brightgreen" : score >= 50 ? "orange" : "red";
-  return { schemaVersion: 1, label: `Lighthouse ${names[category]}`, message: String(score), color };
+  return {
+    schemaVersion: 1,
+    label: `Lighthouse ${names[category]}`,
+    message: String(score),
+    color,
+  };
 }
 
 /** A Markdown table of every page's representative scores, for the job summary. */
@@ -110,7 +124,9 @@ export function summaryTable(runs: readonly Run[], origin: string): string {
     .filter((run) => run.isRepresentativeRun)
     .map((run) => {
       const path = run.url.startsWith(origin) ? run.url.slice(origin.length) || "/" : run.url;
-      const cells = categories.map((category) => String(Math.floor(run.summary[category] * 100 + 1e-9)));
+      const cells = categories.map((category) =>
+        String(toPercent(run.summary[category])),
+      );
       return `| \`${path}\` | ${cells.join(" | ")} |`;
     });
   return [

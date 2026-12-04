@@ -57,8 +57,7 @@ describe("Lighthouse badges @quality.lighthouse-badges", () => {
   });
 
   it("uses Lighthouse's colours", () => {
-    const badge = (score: number) =>
-      badgeFor({ category: "best-practices", score, url: "" }).color;
+    const badge = (score: number) => badgeFor({ category: "best-practices", score, url: "" }).color;
     expect([badge(100), badge(90), badge(89), badge(50), badge(49)]).toEqual([
       "brightgreen",
       "brightgreen",
