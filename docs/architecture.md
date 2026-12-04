@@ -10,17 +10,26 @@ the visitor's browser.
 ```mermaid
 flowchart LR
     A[Branch] -->|pull request| B[ci.yml]
-    B --> C{Audit, lint,<br/>format, types,<br/>build}
+    B --> C{Audit, lint,<br/>format, types,<br/>unit tests, build}
     C -->|red| A
-    C -->|green| D[Squash merge to main]
+    C -->|green, with dist/| T{Playwright, axe,<br/>Lighthouse 95}
+    T -->|red| A
+    T -->|green| D[Squash merge to main]
     D --> E[deploy.yml]
     E -->|astro build| F[dist/]
-    F -->|upload artifact| G[GitHub Pages]
+    F -->|tests, Lighthouse,<br/>roadmap-badges| Q[dist/quality/]
+    Q -->|upload artifact| G[GitHub Pages]
     A -.->|pull request, push to main, weekly| H[codeql.yml]
 ```
 
 - `ci.yml` runs on every pull request, on every push to `main` and once a week, because new
-  vulnerabilities are published after dependencies are installed.
+  vulnerabilities are published after dependencies are installed. Its first job checks the code
+  and builds the site; the second one, "Browser tests and Lighthouse", takes that same build and
+  runs the Playwright tests, axe and Lighthouse CI against `astro preview`
+  ([ADR 0008](adr/0008-browser-tests-and-quality-badges.md)).
+- Before publishing, `deploy.yml` runs the unit and browser tests again on the build it is about to
+  publish (a failure stops the deployment), measures it with Lighthouse, and writes the badges and
+  the progress report into `dist/quality/`, which is published with the site.
 - `deploy.yml` runs on every push to `main`, every day (so a new repository appears on the site by
   the next day, and the GitHub data is at most a day old), and can also be started by hand from the Actions tab (`workflow_dispatch`) to republish
   `main` without a new change. It is the only workflow that can
