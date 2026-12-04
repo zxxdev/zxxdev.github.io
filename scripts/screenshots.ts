@@ -13,7 +13,7 @@
  */
 import { mkdir } from "node:fs/promises";
 import { dirname } from "node:path";
-import { chromium } from "@playwright/test";
+import { chromium, type Page } from "@playwright/test";
 
 interface Shot {
   /** Path on the site. */
@@ -28,6 +28,8 @@ interface Shot {
   /** With a crop: what must fit entirely inside it (CSS selectors), or the script fails. */
   readonly keep?: readonly string[];
   readonly out: string;
+  /** What a visitor does before the picture is taken (open the menu, for instance). */
+  readonly before?: (page: Page) => Promise<void>;
 }
 
 const base = process.env["SITE_URL"] ?? "http://127.0.0.1:4321";
@@ -67,14 +69,35 @@ const shots: readonly Shot[] = [
     scale: 1,
     out: "docs/images/home-light.png",
   },
+  // The narrowest screen the site is designed for, with the menu open.
   {
     path: "/",
-    width: 390,
-    height: 844,
+    width: 360,
+    height: 780,
     theme: "dark",
     scale: 2,
     out: "docs/images/home-mobile.png",
+    before: async (page) => {
+      await page.getByRole("button", { name: "Menu" }).click();
+      await page.locator("#site-nav-list").waitFor({ state: "visible" });
+    },
   },
+  // The project list with the technology filter applied, in both themes.
+  ...(["light", "dark"] as const).map(
+    (theme): Shot => ({
+      path: "/projects/?tech=typescript",
+      width: 1280,
+      height: 800,
+      theme,
+      scale: 1,
+      out: `docs/images/projects-${theme}.png`,
+      before: async (page) => {
+        await page
+          .locator('[data-technology="typescript"][aria-pressed="true"]')
+          .waitFor({ state: "visible" });
+      },
+    }),
+  ),
 ];
 
 const browser = await chromium.launch();
@@ -100,6 +123,7 @@ try {
       return document.fonts.check('16px "Geist Variable"');
     });
     if (!fontLoaded) throw new Error(`${url}: the Geist font did not load`);
+    if (shot.before) await shot.before(page);
     // A fixed crop silently cuts the wrong area if the layout moves: check what it must hold.
     if (shot.clip && shot.keep) {
       const { x, y, width, height } = shot.clip;
