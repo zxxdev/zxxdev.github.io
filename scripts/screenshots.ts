@@ -13,7 +13,7 @@
  */
 import { mkdir } from "node:fs/promises";
 import { dirname } from "node:path";
-import { chromium } from "playwright";
+import { chromium } from "@playwright/test";
 
 interface Shot {
   /** Path on the site. */

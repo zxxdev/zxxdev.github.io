@@ -29,7 +29,7 @@ function repository(fullName: string, overrides: Partial<RepositoryStats> = {}):
   };
 }
 
-describe("projectId", () => {
+describe("projectId @content.repositories", () => {
   it("splits CamelCase names into words for the address", () => {
     expect(projectId("RetailArenaCountdown")).toBe("retail-arena-countdown");
     expect(projectId("DispelGlow")).toBe("dispel-glow");
@@ -41,7 +41,7 @@ describe("projectId", () => {
   });
 });
 
-describe("which repositories are listed on their own", () => {
+describe("which repositories are listed on their own @content.repositories", () => {
   it("leaves out forks, archived repositories and the profile repository", () => {
     expect(isListedAutomatically({ name: "DispelGlow", fork: false, archived: false })).toBe(true);
     expect(isListedAutomatically({ name: "a-fork", fork: true, archived: false })).toBe(false);
@@ -50,7 +50,7 @@ describe("which repositories are listed on their own", () => {
   });
 });
 
-describe("stackOf", () => {
+describe("stackOf @content.repositories", () => {
   it("names the languages with a real share, then the topics the site knows", () => {
     const stats = repository("zxxdev/x", {
       languages: [
@@ -68,7 +68,7 @@ describe("stackOf", () => {
   });
 });
 
-describe("toneOf", () => {
+describe("toneOf @content.repositories", () => {
   it("takes the tone of the first topic that has one", () => {
     expect(toneOf(["addon", "world-of-warcraft", "website"])).toBe("amber");
     expect(toneOf(["website"])).toBe("violet");
@@ -84,7 +84,7 @@ describe("toneOf", () => {
   });
 });
 
-describe("statusOf", () => {
+describe("statusOf @content.repositories", () => {
   const release = (tag: string) => ({ tag, url: "https://github.com/zxxdev/x", publishedAt: null });
 
   it("shows the latest release's version", () => {
@@ -98,7 +98,7 @@ describe("statusOf", () => {
   });
 });
 
-describe("summaryOf", () => {
+describe("summaryOf @content.repositories", () => {
   it("keeps a short description as it is", () => {
     expect(summaryOf("Short.")).toBe("Short.");
   });
@@ -121,7 +121,7 @@ describe("summaryOf", () => {
   });
 });
 
-describe("captionOf", () => {
+describe("captionOf @content.repositories", () => {
   it("says where the project runs, then what it is, whatever order GitHub gives", () => {
     expect(
       captionOf(["addon", "arena", "lua", "world-of-warcraft", "wow-3-3-5a", "wow-addon"]),
@@ -137,7 +137,7 @@ describe("captionOf", () => {
   });
 });
 
-describe("autoProjects", () => {
+describe("autoProjects @content.repositories", () => {
   const stats = {
     "zxxdev/trailmate": repository("zxxdev/TrailMate"),
     "zxxdev/dispelglow": repository("zxxdev/DispelGlow", {

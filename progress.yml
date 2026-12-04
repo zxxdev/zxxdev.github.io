@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/zxxdev/roadmap-badges/main/schema/progress.schema.json
+#
+# What this site sets out to do. On every deployment, roadmap-badges reads this
+# file and the test reports: an item is done when the tests tagged "@<item id>"
+# in their name pass (unit tests in tests/, browser tests in e2e/). Items with no
+# tests yet are planned work, and count as not done.
+project: zxxdev.github.io
+areas:
+  - id: content
+    title: Pages and content
+    items:
+      - id: content.schema
+        title: Projects are Markdown files with a checked schema
+        evidence: junit
+      - id: content.projects
+        title: Project lists, statuses and the technology filter's data
+        evidence: junit
+      - id: content.repositories
+        title: Every public repository is listed as a project
+        evidence: junit
+      - id: content.github-data
+        title: GitHub data fetched while building, with a saved copy as fallback
+        evidence: junit
+      - id: content.routes
+        title: No top-level page clashes with a repository's own site
+        evidence: junit
+
+  - id: languages
+    title: English and Spanish
+    items:
+      - id: languages.pages
+        title: Every page and project exists in both languages
+        evidence: junit
+      - id: languages.redirect
+        title: A Spanish browser starts on the Spanish home page, unless English was chosen
+        evidence: junit
+
+  - id: browser
+    title: In a real browser
+    items:
+      - id: browser.navigation
+        title: Menu, project cards, skip link and the page-not-found page work
+        evidence: junit
+      - id: browser.filter
+        title: The project filter shows the right projects and can be linked
+        evidence: junit
+      - id: browser.theme
+        title: The theme switch works, is remembered and never flashes the other theme
+        evidence: junit
+      - id: browser.language
+        title: The language switch opens the same page in the other language
+        evidence: junit
+      - id: browser.mobile-menu
+        title: On a phone, the menu folds behind a button that opens and closes it
+        evidence: junit
+      - id: browser.mobile-layout
+        title: Every page fits a 360 px screen with no sideways scrolling
+        evidence: junit
+      - id: browser.a11y
+        title: No WCAG A or AA violation found by axe on any page, in both themes
+        evidence: junit
+
+  - id: quality
+    title: Quality reports
+    items:
+      - id: quality.lighthouse-badges
+        title: Lighthouse scores turned into badges, never better than the worst page
+        evidence: junit
+
+  - id: search
+    title: Search and sharing
+    items:
+      - id: search.pagefind
+        title: Search the projects with Pagefind, with no search server
+        evidence: junit
+      - id: search.sitemap
+        title: Sitemap and structured data for search engines
+        evidence: junit
+      - id: search.social-images
+        title: A preview image for every page when its link is shared
+        evidence: junit
+      - id: search.contact
+        title: Contact page
+        evidence: junit
+
+  - id: notes
+    title: Notes
+    items:
+      - id: notes.articles
+        title: Short articles about the projects' technical decisions
+        evidence: junit
+      - id: notes.rss
+        title: RSS feed of the notes
+        evidence: junit

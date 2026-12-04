@@ -3,8 +3,9 @@
  * zxxdev.github.io/<repo>/. If this site had a top-level page or file with a
  * repository's name, the two would clash, so this test fails when one does.
  *
- * Top-level names come from src/pages/ (each file or folder is a route) and
- * from public/ (copied as they are). Repository names come from the account's
+ * Top-level names come from src/pages/ (each file or folder is a route), from
+ * public/ (copied as they are) and from the folders the deployment adds
+ * (deployFolders). Repository names come from the account's
  * repository list in the saved GitHub data (src/data/github-snapshot.json,
  * refreshed with `pnpm github:snapshot`) and from the project files, so a
  * project added after the last refresh is covered too. The test reads files
@@ -18,6 +19,8 @@ import { projectFiles, projectRepositories } from "../src/lib/project-files";
 
 const pagesDir = new URL("../src/pages/", import.meta.url);
 const publicDir = new URL("../public/", import.meta.url);
+/** Written into dist/ by .github/workflows/deploy.yml, after the build: the quality badges. */
+const deployFolders = ["quality"];
 
 /** "about.astro" is served as /about/, "projects" as /projects/... */
 function topLevelNames(pageEntries: readonly string[], publicEntries: readonly string[]) {
@@ -46,7 +49,7 @@ function accountRepositories(): string[] {
   return [...saved.repositories, ...fromProjects];
 }
 
-describe("top-level routes", () => {
+describe("top-level routes @content.routes", () => {
   it("finds a clash, ignoring case", () => {
     expect(collisions(["about", "trailmate"], ["TrailMate"])).toEqual(["trailmate"]);
   });
@@ -86,7 +89,7 @@ describe("top-level routes", () => {
   });
 
   it("never uses the name of one of the account's repositories", () => {
-    const routes = topLevelNames(entriesOf(pagesDir), entriesOf(publicDir));
+    const routes = topLevelNames(entriesOf(pagesDir), [...entriesOf(publicDir), ...deployFolders]);
     expect(collisions(routes, accountRepositories())).toEqual([]);
   });
 });
