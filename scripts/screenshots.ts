@@ -83,21 +83,19 @@ const shots: readonly Shot[] = [
     },
   },
   // The project list with the technology filter applied, in both themes.
-  ...(["light", "dark"] as const).map(
-    (theme): Shot => ({
-      path: "/projects/?tech=typescript",
-      width: 1280,
-      height: 800,
-      theme,
-      scale: 1,
-      out: `docs/images/projects-${theme}.png`,
-      before: async (page) => {
-        await page
-          .locator('[data-technology="typescript"][aria-pressed="true"]')
-          .waitFor({ state: "visible" });
-      },
-    }),
-  ),
+  ...(["light", "dark"] as const).map((theme): Shot => ({
+    path: "/projects/?tech=typescript",
+    width: 1280,
+    height: 800,
+    theme,
+    scale: 1,
+    out: `docs/images/projects-${theme}.png`,
+    before: async (page) => {
+      await page
+        .locator('[data-technology="typescript"][aria-pressed="true"]')
+        .waitFor({ state: "visible" });
+    },
+  })),
 ];
 
 const browser = await chromium.launch();

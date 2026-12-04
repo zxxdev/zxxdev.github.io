@@ -124,9 +124,7 @@ export function summaryTable(runs: readonly Run[], origin: string): string {
     .filter((run) => run.isRepresentativeRun)
     .map((run) => {
       const path = run.url.startsWith(origin) ? run.url.slice(origin.length) || "/" : run.url;
-      const cells = categories.map((category) =>
-        String(toPercent(run.summary[category])),
-      );
+      const cells = categories.map((category) => String(toPercent(run.summary[category])));
       return `| \`${path}\` | ${cells.join(" | ")} |`;
     });
   return [
