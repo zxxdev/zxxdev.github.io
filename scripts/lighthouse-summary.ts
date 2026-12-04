@@ -112,7 +112,7 @@ export function badgeFor({ category, score }: Lowest): EndpointBadge {
   const color = score >= 90 ? "brightgreen" : score >= 50 ? "orange" : "red";
   return {
     schemaVersion: 1,
-    label: `Lighthouse ${names[category]}`,
+    label: names[category],
     message: String(score),
     color,
   };

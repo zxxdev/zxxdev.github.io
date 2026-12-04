@@ -74,6 +74,7 @@ Today:
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/projects-dark.png">
     <img src="docs/images/projects-light.png" width="640" alt="The Projects page filtered by TypeScript: the TypeScript button is pressed, a line says 'Showing 2 of 7 projects', and the two matching project cards are shown with their covers.">
   </picture>
+
 - Project cards with a real screenshot as the cover when the project has one, or a cover generated
   in the project's colour until then, and a status tag built from the version the project declares
   (copied into the project file from the project's own version file).
@@ -139,7 +140,7 @@ More detail, including how a page is put together: [docs/architecture.md](docs/a
 | GitHub data at build time, with a fallback | No API limit or token in the visitor's browser, and a GitHub outage never stops a deployment. | [ADR 0005](docs/adr/0005-github-data-at-build-time.md)        |
 | Projects as Markdown with a schema         | Adding a project is adding a file, and a broken file stops the build instead of the page.     | [ADR 0004](docs/adr/0004-projects-as-a-content-collection.md) |
 | English where it was, Spanish under `/es/` | No link already shared breaks, and each language can be linked and indexed on its own.        | [ADR 0007](docs/adr/0007-spanish-and-english.md)              |
-| Badges measured on the published build     | They describe the site visitors get, daily rebuilds included, and nobody writes a number.      | [ADR 0008](docs/adr/0008-browser-tests-and-quality-badges.md) |
+| Badges measured on the published build     | They describe the site visitors get, daily rebuilds included, and nobody writes a number.     | [ADR 0008](docs/adr/0008-browser-tests-and-quality-badges.md) |
 | Strict TypeScript                          | Mistakes such as a possibly missing value are caught when building, not by a visitor.         | —                                                             |
 | Actions pinned by commit SHA               | A tag can be moved to different code; a commit SHA cannot.                                    | —                                                             |
 | 7-day release cooldown for dependencies    | A hijacked version is usually caught and removed before a week has passed.                    | [Dependency security](#dependency-security)                   |
@@ -148,19 +149,19 @@ All records: [docs/adr](docs/adr/README.md).
 
 ## Quality
 
-| Check                 | Tool                                                                                                                                                      | When                                    |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| Lint                  | ESLint with the strict TypeScript and Astro rules                                                                                                         | Every pull request                      |
-| Formatting            | Prettier, with the Astro and Tailwind plugins                                                                                                             | Every pull request                      |
-| Types                 | `astro check` (TypeScript in strict mode)                                                                                                                 | Every pull request                      |
-| Unit tests            | Vitest: the project schema, the list helpers, the top-level routes, every page and project in both languages, and the GitHub data, with the API simulated | Every pull request                      |
-| Project data          | The content schema, while building                                                                                                                        | Every pull request and every deployment |
-| Known vulnerabilities | `pnpm audit`, fails on high or critical                                                                                                                   | Every pull request and weekly           |
-| Code scanning         | CodeQL for TypeScript and for the workflows                                                                                                               | Every pull request and weekly           |
-| Build                 | `astro build`                                                                                                                                             | Every pull request and every deployment |
-| End-to-end tests      | Playwright, desktop and phone: menu, project cards, skip link, page not found, project filter, theme and language switches, home page redirect             | Every pull request and every deployment |
-| Phone layout          | Playwright: every page at 360 px wide, with no sideways scrolling                                                                                         | Every pull request and every deployment |
-| Accessibility         | axe on every page, in light and dark theme, against WCAG 2.0 to 2.2, levels A and AA                                                                      | Every pull request and every deployment |
+| Check                 | Tool                                                                                                                                                      | When                                     |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Lint                  | ESLint with the strict TypeScript and Astro rules                                                                                                         | Every pull request                       |
+| Formatting            | Prettier, with the Astro and Tailwind plugins                                                                                                             | Every pull request                       |
+| Types                 | `astro check` (TypeScript in strict mode)                                                                                                                 | Every pull request                       |
+| Unit tests            | Vitest: the project schema, the list helpers, the top-level routes, every page and project in both languages, and the GitHub data, with the API simulated | Every pull request                       |
+| Project data          | The content schema, while building                                                                                                                        | Every pull request and every deployment  |
+| Known vulnerabilities | `pnpm audit`, fails on high or critical                                                                                                                   | Every pull request and weekly            |
+| Code scanning         | CodeQL for TypeScript and for the workflows                                                                                                               | Every pull request and weekly            |
+| Build                 | `astro build`                                                                                                                                             | Every pull request and every deployment  |
+| End-to-end tests      | Playwright, desktop and phone: menu, project cards, skip link, page not found, project filter, theme and language switches, home page redirect            | Every pull request and every deployment  |
+| Phone layout          | Playwright: every page at 360 px wide, with no sideways scrolling                                                                                         | Every pull request and every deployment  |
+| Accessibility         | axe on every page, in light and dark theme, against WCAG 2.0 to 2.2, levels A and AA                                                                      | Every pull request and every deployment  |
 | Lighthouse            | Lighthouse CI on seven pages that cover every template, median of three runs: fails under 95 in any category                                              | Every pull request (measured on deploys) |
 
 **What the badges measure.** Every deployment runs the tests and Lighthouse on the build it is

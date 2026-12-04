@@ -67,7 +67,7 @@ describe("Lighthouse badges @quality.lighthouse-badges", () => {
     ]);
     expect(badgeFor({ category: "seo", score: 98, url: "" })).toEqual({
       schemaVersion: 1,
-      label: "Lighthouse SEO",
+      label: "SEO",
       message: "98",
       color: "brightgreen",
     });
