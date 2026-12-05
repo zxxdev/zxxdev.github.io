@@ -72,7 +72,7 @@ Today:
 
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/projects-dark.png">
-    <img src="docs/images/projects-light.png" width="640" alt="The Projects page filtered by TypeScript: the TypeScript button is pressed, a line says 'Showing 2 of 7 projects', and the two matching project cards are shown with their covers.">
+    <img src="docs/images/projects-light.png" width="768" alt="The Projects page filtered by TypeScript: the TypeScript button is pressed, a line says 'Showing 2 of 7 projects', and the two matching project cards are shown with their covers.">
   </picture>
 
 - Project cards with a real screenshot as the cover when the project has one, or a cover generated

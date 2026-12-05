@@ -97,9 +97,11 @@ const shots: readonly Shot[] = [
     width: 1280,
     height: 800,
     theme,
-    scale: 1,
-    clip: { x: 128, y: 120, width: 1024, height: 656 },
+    scale: 2,
+    // Cut in the gap above the card descriptions, never through a line of text.
+    clip: { x: 128, y: 120, width: 1024, height: 608 },
     keep: ["main h1", '[data-technology="typescript"][aria-pressed="true"]'],
+    frame: theme === "dark" ? "#3f3f46" : "#d4d4d8",
     out: `docs/images/projects-${theme}.png`,
     before: async (page) => {
       await page
