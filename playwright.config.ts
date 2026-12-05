@@ -30,6 +30,9 @@ export default defineConfig({
     // An English browser by default: with a Spanish one, the home page opens /es/.
     locale: "en-GB",
     trace: "retain-on-failure",
+    // The site is local, so Chrome has no reason to reach the internet. Without
+    // these flags it calls Google's servers in the background, over HTTP/3 (QUIC).
+    launchOptions: { args: ["--disable-quic", "--disable-background-networking"] },
   },
   projects: [
     {
