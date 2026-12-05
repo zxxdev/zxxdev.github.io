@@ -91,7 +91,10 @@ Today:
 - Automatic publishing to GitHub Pages on every merge to `main`, after the same tests run again on
   the build being published. The deployment also publishes the [quality badges](#quality).
 
-<img src="docs/images/home-mobile.png" width="260" alt="The home page on a 360 px phone, in dark theme, with the menu open: a panel under the Menu button lists Home, Projects and About, over the headline and the buttons.">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/home-mobile-dark.png">
+  <img src="docs/images/home-mobile-light.png" width="260" alt="The home page on a 360 px phone with the menu open: a panel under the Menu button lists Home, Projects and About, over the headline and the buttons.">
+</picture>
 
 <sub>The home page on a 360 px wide phone, the narrowest the site is designed for, with the menu
 open.</sub>

@@ -27,6 +27,8 @@ interface Shot {
   readonly clip?: { x: number; y: number; width: number; height: number };
   /** With a crop: what must fit entirely inside it (CSS selectors), or the script fails. */
   readonly keep?: readonly string[];
+  /** Colour of a 1 px line around the picture. Drawn only for the screenshot, never on the site. */
+  readonly frame?: string;
   readonly out: string;
   /** What a visitor does before the picture is taken (open the menu, for instance). */
   readonly before?: (page: Page) => Promise<void>;
@@ -69,26 +71,35 @@ const shots: readonly Shot[] = [
     scale: 1,
     out: "docs/images/home-light.png",
   },
-  // The narrowest screen the site is designed for, with the menu open.
-  {
+  // The narrowest screen the site is designed for, with the menu open, in both
+  // themes. Cut under the buttons, and framed: on a README of the same colour, a
+  // phone screen has no edge of its own.
+  ...(["light", "dark"] as const).map((theme): Shot => ({
     path: "/",
     width: 360,
     height: 780,
-    theme: "dark",
+    theme,
     scale: 2,
-    out: "docs/images/home-mobile.png",
+    clip: { x: 0, y: 0, width: 360, height: 620 },
+    // The open menu and the last button of the introduction.
+    keep: ["#site-nav-list", "main > section:first-child > div:last-child > a:last-child"],
+    frame: theme === "dark" ? "#3f3f46" : "#d4d4d8",
+    out: `docs/images/home-mobile-${theme}.png`,
     before: async (page) => {
       await page.getByRole("button", { name: "Menu" }).click();
       await page.locator("#site-nav-list").waitFor({ state: "visible" });
     },
-  },
-  // The project list with the technology filter applied, in both themes.
+  })),
+  // The project list with the technology filter applied, in both themes: from the
+  // page title to the first lines of the cards, without the header.
   ...(["light", "dark"] as const).map((theme): Shot => ({
     path: "/projects/?tech=typescript",
     width: 1280,
     height: 800,
     theme,
     scale: 1,
+    clip: { x: 128, y: 120, width: 1024, height: 656 },
+    keep: ["main h1", '[data-technology="typescript"][aria-pressed="true"]'],
     out: `docs/images/projects-${theme}.png`,
     before: async (page) => {
       await page
@@ -98,7 +109,10 @@ const shots: readonly Shot[] = [
   })),
 ];
 
-const browser = await chromium.launch();
+// The site is local: no background calls to Google, and no HTTP/3 (QUIC).
+const browser = await chromium.launch({
+  args: ["--disable-quic", "--disable-background-networking"],
+});
 try {
   for (const shot of shots) {
     const page = await browser.newPage({
@@ -135,6 +149,16 @@ try {
           box.y + box.height <= y + height;
         if (!inside) throw new Error(`${shot.out}: "${selector}" is not fully inside the crop`);
       }
+    }
+    if (shot.frame) {
+      // Fixed over the area being saved, above everything, and ignored by the mouse.
+      const area = shot.clip ?? { x: 0, y: 0, width: shot.width, height: shot.height };
+      await page.addStyleTag({
+        content: `body::after { content: ""; position: fixed; z-index: 2147483647;
+          left: ${String(area.x)}px; top: ${String(area.y)}px;
+          width: ${String(area.width)}px; height: ${String(area.height)}px;
+          box-sizing: border-box; border: 1px solid ${shot.frame}; pointer-events: none; }`,
+      });
     }
     await mkdir(dirname(shot.out), { recursive: true });
     await page.screenshot(shot.clip ? { path: shot.out, clip: shot.clip } : { path: shot.out });
