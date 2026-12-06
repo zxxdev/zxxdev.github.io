@@ -50,7 +50,12 @@ Option 3.
   check. Planned features (search, notes) are in the catalog with no tests yet, so they count as not
   done until they exist.
 - In the deployment, a failing unit or browser test stops the deployment, and the published site
-  stays as it was.
+  stays as it was. Until someone fixes it, the daily rebuilds stop too, so the GitHub data on the
+  site gets older. GitHub's default notifications report the failed run by email (a scheduled run
+  to whoever last changed its schedule), so a stopped deployment does not go unnoticed.
+- The seven Lighthouse addresses are listed in `lighthouserc.json`. A browser test checks that each
+  one is a page of the build, so a renamed or removed project fails with a clear message instead of
+  a Lighthouse error on a missing page.
 
 ## Consequences
 
