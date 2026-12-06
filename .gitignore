@@ -27,3 +27,6 @@ coverage/
 playwright-report/
 test-results/
 .lighthouseci/
+
+# Test reports (JUnit, Lighthouse)
+reports/

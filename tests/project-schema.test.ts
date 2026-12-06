@@ -39,7 +39,7 @@ function validWithout(...fields: (keyof typeof valid)[]): Record<string, unknown
   );
 }
 
-describe("project schema", () => {
+describe("project schema @content.schema", () => {
   it("accepts a complete project", () => {
     expect(schema.safeParse(valid).success).toBe(true);
   });

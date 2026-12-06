@@ -102,7 +102,7 @@ const saved: GitHubSnapshot = {
   },
 };
 
-describe("fetchGitHubSnapshot", () => {
+describe("fetchGitHubSnapshot @content.github-data", () => {
   it("keeps only the fields the site shows, keyed by lower-case owner/name", async () => {
     const { fetch } = fakeFetch(healthy);
     const result = await fetchGitHubSnapshot(["zxxdev/trailmate"], { fetch, now });
@@ -274,7 +274,7 @@ describe("fetchGitHubSnapshot", () => {
   });
 });
 
-describe("the README's picture", () => {
+describe("the README's picture @content.github-data", () => {
   const readmeUrl = "https://raw.githubusercontent.com/zxxdev/DispelGlow/main/README.md";
 
   it("skips badges and other outside images", () => {
@@ -318,7 +318,7 @@ describe("the README's picture", () => {
   });
 });
 
-describe("loadGitHubData", () => {
+describe("loadGitHubData @content.github-data", () => {
   it("falls back on any failure, even one that is not a GitHub error", async () => {
     const { fetch } = fakeFetch(healthy);
     const warnings: string[] = [];
@@ -391,7 +391,7 @@ describe("loadGitHubData", () => {
   });
 });
 
-describe("languageShares", () => {
+describe("languageShares @content.github-data", () => {
   it("turns byte counts into shares, largest first", () => {
     expect(languageShares({ Go: 250, Lua: 750 })).toEqual([
       { name: "Lua", share: 0.75 },
@@ -411,7 +411,7 @@ describe("languageShares", () => {
   });
 });
 
-describe("format", () => {
+describe("format @content.github-data", () => {
   it("writes dates as day, short month and year, in UTC", () => {
     expect(formatDate("2026-11-18T23:30:00Z", "en")).toBe("18 Nov 2026");
     expect(isoDate("2026-11-18T23:30:00Z")).toBe("2026-11-18");

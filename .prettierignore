@@ -5,3 +5,4 @@ pnpm-lock.yaml
 CHANGELOG.md
 # Written by scripts/github-snapshot.ts exactly as JSON.stringify leaves it.
 src/data/github-snapshot.json
+reports/

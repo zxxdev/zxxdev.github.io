@@ -22,7 +22,7 @@ import { projectFiles, projectsDir, spanishProjectsDir } from "../src/lib/projec
 const pagesDir = new URL("../src/pages/", import.meta.url);
 const pageKeys = Object.keys(pagePaths.en) as PageKey[];
 
-describe("addresses", () => {
+describe("addresses @languages.pages", () => {
   it("keeps the English pages where they were before the Spanish version", () => {
     expect(pagePaths.en).toEqual({ home: "/", projects: "/projects/", about: "/about/" });
   });
@@ -52,7 +52,7 @@ describe("addresses", () => {
   });
 });
 
-describe("the English home page's redirect", () => {
+describe("the English home page's redirect @languages.redirect", () => {
   const site = "https://zxxdev.github.io";
   const sitePaths = [...new Set(locales.flatMap((locale) => Object.values(pagePaths[locale])))];
   const visit = (changes: Partial<HomeVisit>): HomeVisit => ({
@@ -138,7 +138,7 @@ function texts(value: unknown, path = ""): [string, string][] {
   return [];
 }
 
-describe("interface text", () => {
+describe("interface text @languages.pages", () => {
   it("has the same texts in every language", () => {
     const keys = texts(ui.en).map(([key]) => key);
     for (const locale of locales) expect(texts(ui[locale]).map(([key]) => key)).toEqual(keys);
@@ -192,7 +192,7 @@ function pageFileFor(path: string, files: readonly string[]): string | undefined
   return candidates.find((candidate) => files.includes(candidate));
 }
 
-describe("every page in both languages", () => {
+describe("every page in both languages @languages.pages", () => {
   const files = pageFiles();
 
   it("has a page file for every page in every language", () => {
@@ -218,7 +218,7 @@ describe("every page in both languages", () => {
   });
 });
 
-describe("every project file in both languages", () => {
+describe("every project file in both languages @languages.pages", () => {
   it("has a Spanish version of every project file, and none without one", () => {
     expect(existsSync(spanishProjectsDir)).toBe(true);
     expect(projectFiles(spanishProjectsDir)).toEqual(projectFiles(projectsDir));

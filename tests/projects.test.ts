@@ -10,7 +10,7 @@ import {
 } from "../src/lib/projects";
 import type { Project } from "../src/lib/project-schema";
 
-describe("statusLabel", () => {
+describe("statusLabel @content.projects", () => {
   it("says Live for a live project, in the page's language", () => {
     expect(statusLabel({ kind: "live" }, "en")).toBe("Live");
     expect(statusLabel({ kind: "live" }, "es")).toBe("Publicado");
@@ -31,7 +31,7 @@ describe("statusLabel", () => {
   });
 });
 
-describe("withReleaseVersion", () => {
+describe("withReleaseVersion @content.projects", () => {
   const written = { kind: "early", version: "0.2.0-alpha" } as const;
 
   it("shows the latest release's version over the one written in the file", () => {
@@ -58,7 +58,7 @@ describe("withReleaseVersion", () => {
   });
 });
 
-describe("applyTranslation", () => {
+describe("applyTranslation @content.projects", () => {
   const base: Project = {
     title: "Portfolio site",
     repo: "zxxdev/zxxdev.github.io",
@@ -105,7 +105,7 @@ describe("applyTranslation", () => {
   });
 });
 
-describe("sortProjects", () => {
+describe("sortProjects @content.projects", () => {
   const entry = (title: string, order: number) => ({ data: { title, order } });
 
   it("orders by `order`, then by title when two share it", () => {
@@ -120,7 +120,7 @@ describe("sortProjects", () => {
   });
 });
 
-describe("technologies built from the projects", () => {
+describe("technologies built from the projects @content.projects", () => {
   const projects: { stack: Technology[]; tooling: Technology[] }[] = [
     { stack: ["Lua", "busted"], tooling: ["GitHub Actions"] },
     { stack: ["TypeScript", "Astro"], tooling: ["Vitest"] },
@@ -141,7 +141,7 @@ describe("technologies built from the projects", () => {
   });
 });
 
-describe("technologySlug", () => {
+describe("technologySlug @content.projects", () => {
   it("makes a name safe for an address", () => {
     expect(technologySlug("Tailwind CSS")).toBe("tailwind-css");
     expect(technologySlug("GitHub Actions")).toBe("github-actions");

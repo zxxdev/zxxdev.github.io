@@ -9,6 +9,12 @@ It is a static site built with Astro and published on GitHub Pages.
 [![Deploy](https://github.com/zxxdev/zxxdev.github.io/actions/workflows/deploy.yml/badge.svg)](https://github.com/zxxdev/zxxdev.github.io/actions/workflows/deploy.yml)
 [![CodeQL](https://github.com/zxxdev/zxxdev.github.io/actions/workflows/codeql.yml/badge.svg)](https://github.com/zxxdev/zxxdev.github.io/actions/workflows/codeql.yml)
 [![License: MIT](https://img.shields.io/github/license/zxxdev/zxxdev.github.io)](LICENSE)
+<br>
+[![Progress](https://zxxdev.github.io/quality/badge.svg)](https://zxxdev.github.io/quality/progress.html)
+[![Lighthouse performance](https://img.shields.io/endpoint?url=https%3A%2F%2Fzxxdev.github.io%2Fquality%2Flighthouse-performance.json)](#quality)
+[![Lighthouse accessibility](https://img.shields.io/endpoint?url=https%3A%2F%2Fzxxdev.github.io%2Fquality%2Flighthouse-accessibility.json)](#quality)
+[![Lighthouse best practices](https://img.shields.io/endpoint?url=https%3A%2F%2Fzxxdev.github.io%2Fquality%2Flighthouse-best-practices.json)](#quality)
+[![Lighthouse SEO](https://img.shields.io/endpoint?url=https%3A%2F%2Fzxxdev.github.io%2Fquality%2Flighthouse-seo.json)](#quality)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/home-dark.png">
@@ -63,6 +69,12 @@ Today:
   where.
 - A Projects page with every project and a filter by technology (`/projects/?tech=lua`), and a page
   per project with what it solves, how it works, the decisions behind it and its stack.
+
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/projects-dark.png">
+    <img src="docs/images/projects-light.png" width="768" alt="The Projects page filtered by TypeScript: the TypeScript button is pressed, a line says how many projects are shown, and the matching project cards are shown with their covers.">
+  </picture>
+
 - Project cards with a real screenshot as the cover when the project has one, or a cover generated
   in the project's colour until then, and a status tag built from the version the project declares
   (copied into the project file from the project's own version file).
@@ -74,27 +86,36 @@ Today:
 - An About page with links to its sections, which mark the one being read, and the Azure exams
   passed.
 - Automatic checks on every pull request: lint, formatting, type checking, unit tests, a dependency
-  audit, a security scan and a full build.
-- Automatic publishing to GitHub Pages on every merge to `main`.
+  audit, a security scan and a full build; then the built site in a real browser (end-to-end and
+  accessibility tests) and Lighthouse, which fails the pull request if a score drops under 95.
+- Automatic publishing to GitHub Pages on every merge to `main`, after the same tests run again on
+  the build being published. The deployment also publishes the [quality badges](#quality).
 
-<img src="docs/images/home-mobile.png" width="260" alt="The home page on a phone, in dark theme: the menu button, the link to the Spanish version, the alias, the headline and the three buttons.">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/home-mobile-dark.png">
+  <img src="docs/images/home-mobile-light.png" width="260" alt="The home page on a 360 px phone with the menu open: a panel under the Menu button lists Home, Projects and About, over the headline and the buttons.">
+</picture>
 
-<sub>The home page on a 390 px wide phone.</sub>
+<sub>The home page on a 360 px wide phone, the narrowest the site is designed for, with the menu
+open.</sub>
 
-Coming next (see [roadmap](#limitations-and-roadmap)): end-to-end and accessibility tests, and
-search.
+Coming next (see [roadmap](#limitations-and-roadmap)): search, a sitemap and social preview
+images.
 
 ## How it works
 
 ```mermaid
 flowchart LR
     A[Branch with changes] -->|pull request| B[CI workflow]
-    B --> C{Lint, format,<br/>types, audit,<br/>build}
+    B --> C{Lint, format,<br/>types, audit,<br/>unit tests, build}
+    C -->|green| T{Browser tests,<br/>axe, Lighthouse}
     C -->|red| A
-    C -->|green| D[Squash merge to main]
+    T -->|red| A
+    T -->|green| D[Squash merge to main]
     D --> E[Deploy workflow]
     E -->|astro build| F[dist/: HTML, CSS, assets]
-    F -->|upload| G[GitHub Pages]
+    F -->|tests again,<br/>measure| Q[dist/quality/: badges,<br/>progress report]
+    Q -->|upload| G[GitHub Pages]
     G --> H[zxxdev.github.io]
 ```
 
@@ -102,7 +123,11 @@ flowchart LR
   files to `dist/`. No JavaScript is sent to the browser unless a component needs it.
 - **Tailwind CSS** generates only the CSS classes that the pages actually use.
 - **GitHub Actions** runs two workflows: `ci.yml` checks every pull request, and `deploy.yml` builds
-  `main` and publishes it to Pages. A third one, `codeql.yml`, scans the code and the workflows.
+  `main`, tests and measures that build, and publishes it to Pages with its badges. A third one,
+  `codeql.yml`, scans the code and the workflows.
+- **Playwright** opens the built site in Chromium, on a desktop screen and a phone, and clicks
+  through it as a visitor would; **axe** checks every page for accessibility problems; **Lighthouse
+  CI** scores performance, accessibility, best practices and SEO.
 - **GitHub Pages** only serves files. There is no server or database behind the site.
 
 More detail, including how a page is put together: [docs/architecture.md](docs/architecture.md).
@@ -118,6 +143,7 @@ More detail, including how a page is put together: [docs/architecture.md](docs/a
 | GitHub data at build time, with a fallback | No API limit or token in the visitor's browser, and a GitHub outage never stops a deployment. | [ADR 0005](docs/adr/0005-github-data-at-build-time.md)        |
 | Projects as Markdown with a schema         | Adding a project is adding a file, and a broken file stops the build instead of the page.     | [ADR 0004](docs/adr/0004-projects-as-a-content-collection.md) |
 | English where it was, Spanish under `/es/` | No link already shared breaks, and each language can be linked and indexed on its own.        | [ADR 0007](docs/adr/0007-spanish-and-english.md)              |
+| Badges measured on the published build     | They describe the site visitors get, daily rebuilds included, and nobody writes a number.     | [ADR 0008](docs/adr/0008-browser-tests-and-quality-badges.md) |
 | Strict TypeScript                          | Mistakes such as a possibly missing value are caught when building, not by a visitor.         | —                                                             |
 | Actions pinned by commit SHA               | A tag can be moved to different code; a commit SHA cannot.                                    | —                                                             |
 | 7-day release cooldown for dependencies    | A hijacked version is usually caught and removed before a week has passed.                    | [Dependency security](#dependency-security)                   |
@@ -126,20 +152,38 @@ All records: [docs/adr](docs/adr/README.md).
 
 ## Quality
 
-| Check                 | Tool                                                                                                                                                      | When                                    |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| Lint                  | ESLint with the strict TypeScript and Astro rules                                                                                                         | Every pull request                      |
-| Formatting            | Prettier, with the Astro and Tailwind plugins                                                                                                             | Every pull request                      |
-| Types                 | `astro check` (TypeScript in strict mode)                                                                                                                 | Every pull request                      |
-| Unit tests            | Vitest: the project schema, the list helpers, the top-level routes, every page and project in both languages, and the GitHub data, with the API simulated | Every pull request                      |
-| Project data          | The content schema, while building                                                                                                                        | Every pull request and every deployment |
-| Known vulnerabilities | `pnpm audit`, fails on high or critical                                                                                                                   | Every pull request and weekly           |
-| Code scanning         | CodeQL for TypeScript and for the workflows                                                                                                               | Every pull request and weekly           |
-| Build                 | `astro build`                                                                                                                                             | Every pull request and every deployment |
+| Check                 | Tool                                                                                                                                                      | When                                     |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Lint                  | ESLint with the strict TypeScript and Astro rules                                                                                                         | Every pull request                       |
+| Formatting            | Prettier, with the Astro and Tailwind plugins                                                                                                             | Every pull request                       |
+| Types                 | `astro check` (TypeScript in strict mode)                                                                                                                 | Every pull request                       |
+| Unit tests            | Vitest: the project schema, the list helpers, the top-level routes, every page and project in both languages, and the GitHub data, with the API simulated | Every pull request                       |
+| Project data          | The content schema, while building                                                                                                                        | Every pull request and every deployment  |
+| Known vulnerabilities | `pnpm audit`, fails on high or critical                                                                                                                   | Every pull request and weekly            |
+| Code scanning         | CodeQL for TypeScript and for the workflows                                                                                                               | Every pull request and weekly            |
+| Build                 | `astro build`                                                                                                                                             | Every pull request and every deployment  |
+| End-to-end tests      | Playwright, desktop and phone: menu, project cards, skip link, page not found, project filter, theme and language switches, home page redirect            | Every pull request and every deployment  |
+| Phone layout          | Playwright: every page at 360 px wide, with no sideways scrolling                                                                                         | Every pull request and every deployment  |
+| Accessibility         | axe on every page, in light and dark theme, against WCAG 2.0 to 2.2, levels A and AA                                                                      | Every pull request and every deployment  |
+| Lighthouse            | Lighthouse CI on seven pages that cover every template, median of three runs: fails under 95 in any category                                              | Every pull request (measured on deploys) |
 
-What is **not** checked yet: end-to-end tests, accessibility and performance scores. They arrive
-with the tests described in the roadmap, and their badges will be generated by CI, not written by
-hand.
+**What the badges measure.** Every deployment runs the tests and Lighthouse on the build it is
+about to publish and writes the badges into the site, under
+[`/quality/`](https://zxxdev.github.io/quality/progress.html)
+([ADR 0008](docs/adr/0008-browser-tests-and-quality-badges.md)). Nothing in them is typed by hand.
+
+- **Progress**: the share of the features in [progress.yml](progress.yml) whose tests pass,
+  computed by [roadmap-badges](https://github.com/zxxdev/roadmap-badges) from the Vitest and
+  Playwright reports. Each test names the feature it proves (`@browser.theme`). Planned features
+  are in the list with no tests yet, so they count as not done until they exist. The
+  [report](https://zxxdev.github.io/quality/progress.html) lists every feature and its tests.
+- **Lighthouse**: the lowest score among the pages measured, rounded down, for each category. A
+  pull request cannot lower one under 95; a daily rebuild can, and then the badge shows it.
+
+**What they do not measure.** axe finds only part of the accessibility problems; keyboard use is
+covered by the end-to-end tests, but reading order and how clear the text is need a person.
+Lighthouse simulates a mid-range phone on a CI machine, so a score of 100 means the pages pass its
+audits, not that every visitor gets the same speed. Only Chromium is tested.
 
 ## Development
 
@@ -155,8 +199,14 @@ Requirements: Node.js 26 and pnpm 12 (the exact version is pinned in `package.js
 | `pnpm test`                         | Runs the unit tests (Vitest).                      |
 | `pnpm build`                        | Builds the site into `dist/`.                      |
 | `pnpm preview`                      | Serves the built site locally.                     |
+| `pnpm test:e2e`                     | Runs the browser tests on the build (Playwright).  |
+| `pnpm lighthouse`                   | Scores seven pages of the build (Lighthouse CI).   |
+| `pnpm lighthouse:badges`            | Turns the Lighthouse results into badge files.     |
 | `pnpm screenshots`                  | Remakes the screenshots from the running preview.  |
 | `pnpm github:snapshot`              | Refreshes the saved copy of GitHub data.           |
+
+The browser tests and Lighthouse need a build first (`pnpm build`) and Chromium
+(`pnpm exec playwright install chromium`); both start the preview server themselves.
 
 <details>
 <summary>Folder structure</summary>
@@ -171,9 +221,11 @@ Requirements: Node.js 26 and pnpm 12 (the exact version is pinned in `package.js
 │   ├── adr/                # architecture decision records
 │   ├── images/             # README screenshots, made by scripts/screenshots.ts
 │   └── architecture.md     # how the site is built and published
+├── e2e/                    # browser tests (Playwright) and accessibility checks (axe)
 ├── public/                 # files copied as they are (favicon)
 ├── scripts/
 │   ├── github-snapshot.ts  # refreshes the saved copy of GitHub data
+│   ├── lighthouse-*.ts     # turn the Lighthouse results into the four badges
 │   └── screenshots.ts      # Playwright: takes the screenshots from the running preview
 ├── src/
 │   ├── assets/projects/    # project cover screenshots, optimised by Astro when building
@@ -192,7 +244,10 @@ Requirements: Node.js 26 and pnpm 12 (the exact version is pinned in `package.js
 ├── tests/                  # unit tests (Vitest)
 ├── astro.config.mjs
 ├── eslint.config.js
-└── pnpm-workspace.yaml     # pnpm settings, including the supply-chain protections
+├── lighthouserc.json       # pages Lighthouse scores, runs per page and the 95 budget
+├── playwright.config.ts    # browser tests: desktop and phone, against the preview server
+├── pnpm-workspace.yaml     # pnpm settings, including the supply-chain protections
+└── progress.yml            # the site's features, for the progress badge (roadmap-badges)
 ```
 
 </details>
@@ -232,12 +287,12 @@ days. When a security fix cannot wait, the exception is added explicitly
 ## Limitations and roadmap
 
 Done so far: the pipeline (checks and deployment), the visual design, the home and about pages, the
-projects with their own pages, GitHub data with a saved fallback, and the English and Spanish
-versions. Planned, in order:
+projects with their own pages, GitHub data with a saved fallback, the English and Spanish versions,
+and browser, accessibility and Lighthouse checks with their badges. Planned, in order (they are
+also in [progress.yml](progress.yml), as not done):
 
-1. End-to-end tests with Playwright, accessibility checks with axe and Lighthouse budgets. They will
-   also cover the redirect from the English home page, which unit tests cannot reach.
-2. Search with Pagefind, sitemap and social preview images.
+1. Search with Pagefind, a sitemap, social preview images and a contact page.
+2. Notes: short articles about the projects' technical decisions, with an RSS feed.
 
 Known limitations today:
 
@@ -254,8 +309,12 @@ Known limitations today:
   projects without one read it from their latest GitHub release.
 - The project pages have no architecture diagram yet; each one links to its repository's
   documentation instead.
-- Contrast was measured when the colours were chosen, but it is not yet checked automatically; that
-  comes with the accessibility tests.
+- The browser tests run in Chromium only (desktop and a phone-sized screen), not in Firefox or
+  Safari.
+- Lighthouse scores seven pages, one or two per template, not every project page; axe does check
+  every page.
+- The badges show the last deployment. They are drawn by shields.io and cached there for a few
+  minutes; if it is down, the README shows broken images, while the site is not affected.
 - Open dependency advisories, if any, are tracked as issues with the
   [`chore` label](https://github.com/zxxdev/zxxdev.github.io/issues?q=is%3Aopen+label%3Achore).
 
