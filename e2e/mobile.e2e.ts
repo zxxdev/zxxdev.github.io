@@ -40,16 +40,22 @@ test.describe("on a phone", () => {
     await expect(page).toHaveURL("/about/");
   });
 
-  test("the open menu passes the accessibility checks @browser.mobile-menu @browser.a11y", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    await page.getByRole("button", { name: "Menu" }).click();
-    const results = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-      .analyze();
-    expect(results.violations).toEqual([]);
-  });
+  for (const colorScheme of ["light", "dark"] as const) {
+    test.describe(`${colorScheme} theme`, () => {
+      test.use({ colorScheme });
+
+      test("the open menu passes the accessibility checks @browser.mobile-menu @browser.a11y", async ({
+        page,
+      }) => {
+        await page.goto("/");
+        await page.getByRole("button", { name: "Menu" }).click();
+        const results = await new AxeBuilder({ page })
+          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+          .analyze();
+        expect(results.violations).toEqual([]);
+      });
+    });
+  }
 
   test.describe("at 360 px wide", () => {
     test.use({ viewport: { width: 360, height: 780 } });
