@@ -28,3 +28,7 @@ overrides:
   # @emnapi/core 2.0.0-beta.2 still appears in the lockfile: rolldown's WebAssembly
   # binding pins it, and that binding is only installed on wasm32 platforms.
   "@emnapi/runtime": ^1.11.3
+  # ESLint asks for ^7.0.6, which the lockfile kept at 7.0.6. Versions before 7.1.0 can
+  # be made to run other commands on Windows (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh).
+  # Remove once ESLint itself requires 7.1.0 or later.
+  cross-spawn: ^7.1.0
