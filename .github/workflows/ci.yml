@@ -113,8 +113,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: pnpm lighthouse
 
+      # Only when Lighthouse wrote its results: if it crashed, this step would only
+      # add a "file not found" error on top of the real one.
       - name: Lighthouse badges
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && hashFiles('reports/lighthouse/manifest.json') != '' }}
         run: pnpm lighthouse:badges
 
       # Checks the catalog and that every test tag names an item (strict).
