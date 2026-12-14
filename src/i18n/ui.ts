@@ -18,10 +18,56 @@ const en = {
   skipToContent: "Skip to content",
   mainNavigation: "Main",
   menu: "Menu",
-  nav: { home: "Home", projects: "Projects", about: "About" },
+  nav: { home: "Home", projects: "Projects", about: "About", contact: "Contact", search: "Search" },
   themeToDark: "Switch to dark theme",
   themeToLight: "Switch to light theme",
   footer: { builtWith: "Built with", source: "Source on GitHub" },
+
+  search: {
+    title: "Search · zxxdev",
+    description: "Search the projects and pages of this site.",
+    heading: "Search",
+    label: "Search the site",
+    button: "Search",
+    hint: "Projects, technologies, tools: try “Lua” or “Astro”.",
+    /** Read by the search script: {count}, {shown} and {query} are filled in there. */
+    resultsOne: "1 result for “{query}”.",
+    resultsMany: "{count} results for “{query}”.",
+    resultsSome: "Showing {shown} of {count} results for “{query}”.",
+    noResults: "Nothing found for “{query}”. Try another word, or browse the projects.",
+    searching: "Searching…",
+    unavailable: "Search is not available right now. Browse the projects instead.",
+    noScript: "Search needs JavaScript. Without it, browse the projects:",
+    browseProjects: "All projects",
+  },
+
+  contact: {
+    title: "Contact · zxxdev",
+    description:
+      "How to reach me: an issue in a project's repository, a private security report or GitHub.",
+    heading: "Contact",
+    lead: "I answer on GitHub. Choose the way that fits what you want to say.",
+    ways: {
+      project: {
+        title: "About a project",
+        text: "Open an issue in its repository. Questions, bugs and ideas are all welcome there, and the answer stays where others can find it.",
+        link: "See the projects",
+      },
+      security: {
+        title: "A security problem",
+        text: "Please don't open a public issue. Report it privately from the repository's Security tab; its SECURITY.md says what to include.",
+        link: "Report one for this site",
+      },
+      other: {
+        title: "Anything else",
+        text: "My GitHub profile lists every project and what I'm working on now.",
+        link: "Profile on GitHub",
+      },
+    },
+  },
+
+  /** For the image a link to the page shows when it is shared. */
+  social: { siteName: "zxxdev" },
 
   home: {
     title: "zxxdev · Systems engineer",
@@ -122,10 +168,60 @@ const es: UiStrings = {
   skipToContent: "Saltar al contenido",
   mainNavigation: "Principal",
   menu: "Menú",
-  nav: { home: "Inicio", projects: "Proyectos", about: "Sobre mí" },
+  nav: {
+    home: "Inicio",
+    projects: "Proyectos",
+    about: "Sobre mí",
+    contact: "Contacto",
+    search: "Buscar",
+  },
   themeToDark: "Cambiar a tema oscuro",
   themeToLight: "Cambiar a tema claro",
   footer: { builtWith: "Hecha con", source: "Código en GitHub" },
+
+  search: {
+    title: "Buscar · zxxdev",
+    description: "Busca en los proyectos y las páginas de esta web.",
+    heading: "Buscar",
+    label: "Buscar en la web",
+    button: "Buscar",
+    hint: "Proyectos, tecnologías, herramientas: prueba con «Lua» o «Astro».",
+    resultsOne: "1 resultado para «{query}».",
+    resultsMany: "{count} resultados para «{query}».",
+    resultsSome: "Se muestran {shown} de {count} resultados para «{query}».",
+    noResults: "No hay nada para «{query}». Prueba con otra palabra o mira los proyectos.",
+    searching: "Buscando…",
+    unavailable: "El buscador no está disponible ahora. Mira los proyectos.",
+    noScript: "El buscador necesita JavaScript. Sin él, mira los proyectos:",
+    browseProjects: "Todos los proyectos",
+  },
+
+  contact: {
+    title: "Contacto · zxxdev",
+    description:
+      "Cómo contactar conmigo: un issue en el repositorio de un proyecto, un aviso de seguridad privado o GitHub.",
+    heading: "Contacto",
+    lead: "Respondo en GitHub. Elige la vía que encaje con lo que quieres contarme.",
+    ways: {
+      project: {
+        title: "Sobre un proyecto",
+        text: "Abre un issue en su repositorio. Ahí caben preguntas, fallos e ideas, y la respuesta queda donde otros la pueden encontrar.",
+        link: "Ver los proyectos",
+      },
+      security: {
+        title: "Un problema de seguridad",
+        text: "No abras un issue público. Avísame en privado desde la pestaña Security del repositorio; su SECURITY.md dice qué incluir.",
+        link: "Avisar de uno en esta web",
+      },
+      other: {
+        title: "Cualquier otra cosa",
+        text: "En mi perfil de GitHub están todos los proyectos y lo que tengo entre manos.",
+        link: "Perfil en GitHub",
+      },
+    },
+  },
+
+  social: { siteName: "zxxdev" },
 
   home: {
     title: "zxxdev · Ingeniero de sistemas",

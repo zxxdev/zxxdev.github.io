@@ -12,6 +12,8 @@ import {
 } from "../i18n/locales";
 import { alternates, pagePaths, routePath, type Route } from "../i18n/routes";
 import { ui } from "../i18n/ui";
+import { openGraphLocale, socialImagePath, socialImageSize } from "../lib/social-image";
+import { structuredDataScript, type StructuredData } from "../lib/structured-data";
 import "../styles/global.css";
 
 interface Props {
@@ -24,11 +26,44 @@ interface Props {
    * which has no address of its own.
    */
   route?: Route;
+  /**
+   * The title a shared link shows, without the site's name (Open Graph gives
+   * that apart): "TrailMate" rather than "TrailMate · Projects · zxxdev".
+   * Defaults to `title`.
+   */
+  socialTitle?: string;
+  /** What the page is about, for search engines (src/lib/structured-data.ts). */
+  structuredData?: readonly StructuredData[];
+  /**
+   * Whether the site's search lists this page. The search page itself and
+   * the "page not found" page say false: Pagefind indexes only pages whose
+   * main content is marked with data-pagefind-body.
+   */
+  searchable?: boolean;
+  /**
+   * The page's name in the search results. Pagefind would take the first
+   * <h1>, which on the home page is the whole headline. Defaults to
+   * `socialTitle`.
+   */
+  searchTitle?: string;
 }
 
-const { title, description, locale, route } = Astro.props;
+const {
+  title,
+  description,
+  locale,
+  route,
+  socialTitle = title,
+  structuredData = [],
+  searchable = true,
+  searchTitle = socialTitle,
+} = Astro.props;
 const t = ui[locale];
 const canonical = new URL(Astro.url.pathname, Astro.site);
+// Only a page with an address of its own has an image: the 404 page answers every missing one.
+const socialImage = route
+  ? new URL(socialImagePath(routePath(locale, route)), Astro.site).href
+  : undefined;
 const versions = route ? alternates(route) : [];
 // The language switch opens this page in the other language, or that language's home.
 const other = otherLocale(locale);
@@ -82,6 +117,35 @@ const redirectScript = `(() => {
         href={new URL(routePath(defaultLocale, route), Astro.site)}
       />
     )}
+    <!--
+      What a link to this page shows when it is shared (Open Graph, which X and
+      LinkedIn read too). The image is drawn after the build from this title and
+      description by scripts/social-images.ts.
+    -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={t.social.siteName} />
+    <meta property="og:title" content={socialTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={openGraphLocale(locale)} />
+    {route && <meta property="og:locale:alternate" content={openGraphLocale(other)} />}
+    {socialImage && (
+      <>
+        <meta property="og:image" content={socialImage} />
+        <meta property="og:image:type" content="image/png" />
+        <meta property="og:image:width" content={String(socialImageSize.width)} />
+        <meta property="og:image:height" content={String(socialImageSize.height)} />
+        <meta property="og:image:alt" content={`${socialTitle} · ${t.social.siteName}`} />
+        <meta name="twitter:card" content="summary_large_image" />
+      </>
+    )}
+    {structuredData.length > 0 && (
+      <script
+        is:inline
+        type="application/ld+json"
+        set:html={structuredDataScript(structuredData)}
+      />
+    )}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#080808" media="(prefers-color-scheme: dark)" />
@@ -121,6 +185,9 @@ const redirectScript = `(() => {
     <main
       id="content"
       tabindex="-1"
+      data-pagefind-body={searchable ? "" : undefined}
+      data-pagefind-meta={searchable ? "title[data-search-title]" : undefined}
+      data-search-title={searchable ? searchTitle : undefined}
       class="mx-auto w-full max-w-5xl flex-1 px-4 focus:outline-none sm:px-6"
     >
       <slot />

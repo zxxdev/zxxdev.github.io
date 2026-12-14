@@ -16,6 +16,7 @@ import { pagePaths } from "../i18n/routes";
 import { ui } from "../i18n/ui";
 import { technologiesInUse } from "../lib/projects";
 import { getProjects } from "../lib/site-projects";
+import { homeData } from "../lib/structured-data";
 
 interface Props {
   locale: Locale;
@@ -43,7 +44,15 @@ const technologies = technologiesInUse(projects.map((project) => project.data));
 const statusLabel = t.home.building(projects.length);
 ---
 
-<BaseLayout title={t.home.title} description={t.home.description} {locale} route={{ page: "home" }}>
+<BaseLayout
+  title={t.home.title}
+  description={t.home.description}
+  {locale}
+  route={{ page: "home" }}
+  socialTitle={t.home.title.replace(/^zxxdev · /, "")}
+  searchTitle={t.nav.home}
+  structuredData={homeData(locale)}
+>
   <section class="pt-10 sm:pt-18">
     <div class="flex flex-wrap items-center gap-3">
       <Avatar size={48} />

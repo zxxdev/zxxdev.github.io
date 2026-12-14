@@ -1,0 +1,5 @@
+# Every page may be indexed. The list of pages, in both languages:
+User-agent: *
+Allow: /
+
+Sitemap: https://zxxdev.github.io/sitemap.xml

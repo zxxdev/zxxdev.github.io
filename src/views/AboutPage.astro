@@ -9,6 +9,7 @@ import { profileUrl } from "../data/navigation";
 import { profile } from "../data/profile";
 import type { Locale } from "../i18n/locales";
 import { ui } from "../i18n/ui";
+import { aboutData } from "../lib/structured-data";
 
 interface Props {
   locale: Locale;
@@ -34,7 +35,14 @@ const examsSentence = about.examsSentence.parts.map((text, index) => ({
 }));
 ---
 
-<BaseLayout title={t.title} description={t.description} {locale} route={{ page: "about" }}>
+<BaseLayout
+  title={t.title}
+  description={t.description}
+  {locale}
+  route={{ page: "about" }}
+  socialTitle={t.heading}
+  structuredData={aboutData(locale)}
+>
   <article class="max-w-[48rem] pt-10 sm:pt-18">
     <h1 class="text-h2 font-medium tracking-[-0.02em]">{t.heading}</h1>
 

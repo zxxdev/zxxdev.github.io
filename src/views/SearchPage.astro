@@ -1,0 +1,212 @@
+---
+/*
+ * The search page, in either language. src/pages/search.astro and
+ * src/pages/es/buscar.astro only choose the language.
+ *
+ * The index is made by Pagefind after the build (`pnpm build`): it reads the
+ * built pages and writes dist/pagefind/, a set of small static files. The
+ * script below loads Pagefind's own script from there and asks it; there is
+ * no search server. Pagefind keeps one index per language, from each page's
+ * <html lang>, so this page only finds pages in its own language.
+ *
+ * Only the main content of a page is indexed (data-pagefind-body in
+ * BaseLayout); this page and the "page not found" page are left out.
+ *
+ * The form is a plain GET form (?q=), so a search can be linked and the Back
+ * button works. Search needs JavaScript: without it the form is hidden and the
+ * page points to the project list instead.
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import type { Locale } from "../i18n/locales";
+import { pagePaths } from "../i18n/routes";
+import { ui } from "../i18n/ui";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = ui[locale].search;
+---
+
+<BaseLayout
+  title={t.title}
+  description={t.description}
+  {locale}
+  route={{ page: "search" }}
+  socialTitle={t.heading}
+  searchable={false}
+>
+  <section
+    class="max-w-[48rem] pt-10 sm:pt-18"
+    data-search
+    data-results-one={t.resultsOne}
+    data-results-many={t.resultsMany}
+    data-results-some={t.resultsSome}
+    data-no-results={t.noResults}
+    data-searching={t.searching}
+    data-unavailable={t.unavailable}
+  >
+    <h1 class="text-h2 font-medium tracking-[-0.02em]">{t.heading}</h1>
+
+    <search class="search-form mt-6">
+      <form action={pagePaths[locale].search} method="get" data-search-form>
+        <label for="search-query" class="text-sm font-medium">
+          {t.label}
+        </label>
+        <div class="mt-2 flex gap-2">
+          <input
+            type="search"
+            id="search-query"
+            name="q"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+            enterkeyhint="search"
+            aria-describedby="search-hint"
+            class="h-11 min-w-0 flex-1 rounded-md border border-border-strong bg-bg px-3 text-base text-text placeholder:text-muted"
+          />
+          <button
+            type="submit"
+            class="inline-flex h-11 shrink-0 items-center rounded-full bg-brand px-5 text-sm font-medium text-on-brand transition-colors hover:bg-brand-hover"
+          >
+            {t.button}
+          </button>
+        </div>
+        <p id="search-hint" class="mt-2 text-sm text-muted">
+          {t.hint}
+        </p>
+      </form>
+    </search>
+
+    <noscript>
+      <p class="mt-6">
+        {t.noScript}
+        <a href={pagePaths[locale].projects}>{t.browseProjects}</a>
+      </p>
+    </noscript>
+
+    <!-- Polite: read once the results are in, not on every key. -->
+    <p role="status" class="mt-8 text-muted empty:hidden" data-search-status></p>
+    <ol class="mt-4 grid gap-4" data-search-results></ol>
+    <!-- Shown by the script when nothing is found: a way on, not a dead end. -->
+    <p class="mt-4" data-search-empty hidden>
+      <a href={pagePaths[locale].projects}>{t.browseProjects}</a> <span aria-hidden="true">→</span>
+    </p>
+  </section>
+</BaseLayout>
+
+<style>
+  /* Without JavaScript the form could only reload this page: it is hidden (BaseLayout adds "js"). */
+  :global(html:not(.js)) .search-form {
+    display: none;
+  }
+
+  /* The words found, made by the script (so not scoped): the theme's selection colour, not yellow. */
+  :global(.search-excerpt mark) {
+    background-color: var(--c-selection);
+    color: var(--c-text);
+    border-radius: 2px;
+    padding-inline: 1px;
+  }
+</style>
+
+<script>
+  import { searchMessage, safeExcerpt, type PagefindApi } from "../scripts/search";
+
+  const root = document.querySelector<HTMLElement>("[data-search]");
+  const form = root?.querySelector<HTMLFormElement>("[data-search-form]");
+  const input = form?.querySelector<HTMLInputElement>("input[name='q']");
+  const status = root?.querySelector<HTMLElement>("[data-search-status]");
+  const list = root?.querySelector<HTMLOListElement>("[data-search-results]");
+  const empty = root?.querySelector<HTMLElement>("[data-search-empty]");
+
+  if (root && form && input && status && list && empty) {
+    const text = (key: string): string => root.dataset[key] ?? "";
+    // Pagefind's script exists only in the built site, so Vite must not try to bundle it.
+    const pagefindUrl = "/pagefind/pagefind.js";
+    let pagefind: Promise<PagefindApi> | undefined;
+    const load = (): Promise<PagefindApi> =>
+      (pagefind ??= import(/* @vite-ignore */ pagefindUrl) as Promise<PagefindApi>);
+    // At most this many results; the message says when there are more.
+    const shownAtMost = 20;
+    // Only the latest search may write the results: an older, slower one is dropped.
+    let latest = 0;
+
+    const show = async (query: string): Promise<void> => {
+      const run = ++latest;
+      const trimmed = query.trim();
+      empty.hidden = true;
+      if (trimmed === "") {
+        status.textContent = "";
+        list.replaceChildren();
+        return;
+      }
+      status.textContent = text("searching");
+      try {
+        const api = await load();
+        const found = await api.search(trimmed);
+        const results = await Promise.all(
+          found.results.slice(0, shownAtMost).map((result) => result.data()),
+        );
+        if (run !== latest) return;
+        list.replaceChildren(
+          ...results.map((result) => {
+            const item = document.createElement("li");
+            item.className = "rounded-xl border border-border p-5 sm:p-6";
+            const link = document.createElement("a");
+            link.href = result.url;
+            link.className = "text-lg font-medium";
+            link.textContent = result.meta.title ?? result.url;
+            const excerpt = document.createElement("p");
+            excerpt.className = "search-excerpt mt-1.5 text-sm leading-relaxed text-muted";
+            excerpt.append(...safeExcerpt(result.excerpt));
+            item.append(link, excerpt);
+            return item;
+          }),
+        );
+        status.textContent = searchMessage(
+          {
+            one: text("resultsOne"),
+            many: text("resultsMany"),
+            some: text("resultsSome"),
+            none: text("noResults"),
+          },
+          found.results.length,
+          results.length,
+          trimmed,
+        );
+        empty.hidden = results.length > 0;
+      } catch {
+        if (run !== latest) return;
+        list.replaceChildren();
+        status.textContent = text("unavailable");
+        empty.hidden = false;
+      }
+    };
+
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    input.addEventListener("input", () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => void show(input.value), 250);
+    });
+
+    // Enter searches at once and puts the words in the address, so the search can be linked.
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      clearTimeout(timer);
+      const url = new URL(window.location.href);
+      if (input.value.trim()) url.searchParams.set("q", input.value.trim());
+      else url.searchParams.delete("q");
+      history.replaceState(null, "", url);
+      void show(input.value);
+    });
+
+    const initial = new URLSearchParams(window.location.search).get("q");
+    if (initial) {
+      input.value = initial;
+      void show(initial);
+    }
+  }
+</script>

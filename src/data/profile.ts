@@ -17,7 +17,7 @@ export interface PathStage {
 }
 
 /** Line icons drawn by the Icon component. */
-export type IconName = "check" | "document" | "person" | "badge";
+export type IconName = "check" | "document" | "person" | "badge" | "shield";
 
 /**
  * Microsoft exams passed. The certifications they led to have expired, so the
