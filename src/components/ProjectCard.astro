@@ -38,7 +38,9 @@ const textLang = project.lang === locale ? undefined : project.lang;
 const stats = await repositoryStats(data.repo);
 ---
 
+<!-- Not in the search index: the project's own page has the same words, and more. -->
 <li
+  data-pagefind-ignore="all"
   data-tone={data.tone}
   data-technologies={data.stack.map(technologySlug).join(" ")}
   class="relative overflow-hidden rounded-xl border border-border transition-colors hover:border-tone-line has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-violet"

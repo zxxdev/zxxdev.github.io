@@ -19,8 +19,11 @@ import { projectFiles, projectRepositories } from "../src/lib/project-files";
 
 const pagesDir = new URL("../src/pages/", import.meta.url);
 const publicDir = new URL("../public/", import.meta.url);
-/** Written into dist/ by .github/workflows/deploy.yml, after the build: the quality badges. */
-const deployFolders = ["quality"];
+/**
+ * Written into dist/ after Astro: the search index (Pagefind, in `pnpm build`), the social
+ * images (scripts/social-images.ts) and the quality badges (.github/workflows/deploy.yml).
+ */
+const deployFolders = ["pagefind", "og", "quality"];
 
 /** "about.astro" is served as /about/, "projects" as /projects/... */
 function topLevelNames(pageEntries: readonly string[], publicEntries: readonly string[]) {

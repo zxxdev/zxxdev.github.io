@@ -16,6 +16,8 @@ interface Props {
 const { locale, otherPath } = Astro.props;
 const t = ui[locale];
 const currentPath = Astro.url.pathname;
+const searchPath = pagePaths[locale].search;
+const onSearch = isCurrent(searchPath, currentPath);
 ---
 
 <!-- Sticky with a solid background: a translucent, blurred header looks soft. -->
@@ -87,11 +89,68 @@ const currentPath = Astro.url.pathname;
             </li>
           );
         })}
+        <!-- Search, in the folded menu on a phone: there is no room for its icon in the row. -->
+        <!-- A tool rather than a page: a rule above it, and the same magnifier as on wide screens. -->
+        <li class="search-item mt-1 border-t border-border pt-1">
+          <a
+            href={searchPath}
+            aria-current={onSearch ? "page" : undefined}
+            class:list={[
+              "flex items-center gap-2 rounded-md px-3 py-1.5 no-underline transition-colors",
+              onSearch
+                ? "bg-surface-2 text-text visited:text-text"
+                : "text-muted visited:text-muted hover:text-text",
+            ]}
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="6.5"></circle>
+              <path d="m16 16 4.5 4.5"></path>
+            </svg>
+            {t.nav.search}
+          </a>
+        </li>
       </ul>
     </nav>
 
     <!-- Page settings, kept together: 8 px apart at every width. -->
     <div class="flex shrink-0 items-center gap-2" data-header-tools>
+      <!-- Search needs JavaScript, so without it this link is hidden (see the styles). -->
+      <a
+        href={searchPath}
+        aria-label={t.nav.search}
+        aria-current={onSearch ? "page" : undefined}
+        class:list={[
+          "search-link inline-flex size-10 items-center justify-center rounded-md border text-text no-underline transition-colors visited:text-text hover:border-border-strong",
+          // Marked like a menu link when the search page is the one shown.
+          onSearch ? "border-border-strong bg-surface-2" : "border-border bg-bg",
+        ]}
+        data-search-link
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          width="18"
+          height="18"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="6.5"></circle>
+          <path d="m16 16 4.5 4.5"></path>
+        </svg>
+      </a>
       <LanguageSwitch locale={otherLocale(locale)} href={otherPath} />
       <ThemeToggle {locale} />
     </div>
@@ -108,9 +167,35 @@ const currentPath = Astro.url.pathname;
    * - Without it, the header takes two rows: logo and language on top, the
    *   links below. In one row they would not fit at 360 px.
    */
+  /*
+   * Search works only with JavaScript (Pagefind runs in the browser): without
+   * it, no link to it. From 40rem it is the icon next to the language switch;
+   * on a phone, the last item of the folded menu.
+   */
+  .search-item {
+    display: none;
+  }
+
+  :global(html:not(.js)) .search-link {
+    display: none;
+  }
+
   @media (width < 40rem) {
-    [data-site-nav] {
+    /*
+     * The open panel hangs from the header row, not from the menu button, so
+     * its right edge lines up with the page's 16 px margin, like the buttons
+     * above it.
+     */
+    [data-header-row] {
       position: relative;
+    }
+
+    .search-link {
+      display: none;
+    }
+
+    :global(.js) [data-site-nav].is-open .search-item {
+      display: block;
     }
 
     :global(.js) [data-menu-button] {
@@ -137,6 +222,7 @@ const currentPath = Astro.url.pathname;
     /* The first link's text lines up with the logo. */
     :global(html:not(.js)) [data-site-nav] .nav-list {
       margin-left: -12px;
+      flex-wrap: wrap;
     }
 
     :global(html:not(.js)) [data-header-tools] {
@@ -148,8 +234,9 @@ const currentPath = Astro.url.pathname;
       flex-direction: column;
       align-items: stretch;
       position: absolute;
-      right: 0;
-      top: calc(100% + 0.5rem);
+      right: 1rem;
+      /* 4 px below the header's line, so the panel's border does not merge with it. */
+      top: calc(100% + 4px);
       z-index: 20;
       min-width: 12rem;
       padding: 0.5rem;

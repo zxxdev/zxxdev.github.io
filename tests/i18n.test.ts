@@ -24,7 +24,13 @@ const pageKeys = Object.keys(pagePaths.en) as PageKey[];
 
 describe("addresses @languages.pages", () => {
   it("keeps the English pages where they were before the Spanish version", () => {
-    expect(pagePaths.en).toEqual({ home: "/", projects: "/projects/", about: "/about/" });
+    expect(pagePaths.en).toEqual({
+      home: "/",
+      projects: "/projects/",
+      about: "/about/",
+      contact: "/contact/",
+      search: "/search/",
+    });
   });
 
   it("puts every Spanish page under /es/", () => {

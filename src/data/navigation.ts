@@ -9,7 +9,7 @@ export interface NavItem {
 }
 
 /** The pages in the main menu. Order here is the order on screen. */
-const menu: readonly PageKey[] = ["home", "projects", "about"];
+const menu: readonly PageKey[] = ["home", "projects", "about", "contact"];
 
 /** The main menu in `locale`. */
 export function navigation(locale: Locale): NavItem[] {

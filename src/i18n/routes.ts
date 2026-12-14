@@ -12,11 +12,23 @@
 import { locales, type Locale } from "./locales";
 
 /** The fixed pages. A project's page is a route of its own (see Route). */
-export type PageKey = "home" | "projects" | "about";
+export type PageKey = "home" | "projects" | "about" | "contact" | "search";
 
 export const pagePaths: Readonly<Record<Locale, Readonly<Record<PageKey, string>>>> = {
-  en: { home: "/", projects: "/projects/", about: "/about/" },
-  es: { home: "/es/", projects: "/es/proyectos/", about: "/es/sobre-mi/" },
+  en: {
+    home: "/",
+    projects: "/projects/",
+    about: "/about/",
+    contact: "/contact/",
+    search: "/search/",
+  },
+  es: {
+    home: "/es/",
+    projects: "/es/proyectos/",
+    about: "/es/sobre-mi/",
+    contact: "/es/contacto/",
+    search: "/es/buscar/",
+  },
 };
 
 /** A page of the site, whatever its language. */

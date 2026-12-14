@@ -28,7 +28,8 @@ test.describe("on a phone", () => {
     // A tap outside closes it too.
     await button.click();
     await expect(links).toBeVisible();
-    await page.locator("main h1").click();
+    // The headline's left end: the open panel hangs on the right and covers the rest of it.
+    await page.locator("main h1").click({ position: { x: 4, y: 4 } });
     await expect(links).toBeHidden();
     await expect(button).toHaveAttribute("aria-expanded", "false");
   });
@@ -38,6 +39,22 @@ test.describe("on a phone", () => {
     await page.getByRole("button", { name: "Menu" }).click();
     await page.locator("#site-nav-list").getByRole("link", { name: "About" }).click();
     await expect(page).toHaveURL("/about/");
+  });
+
+  test("search is the last item of the open menu, not an icon in the row @browser.mobile-menu", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(page.locator("[data-search-link]")).toBeHidden();
+    await page.getByRole("button", { name: "Menu" }).click();
+    const items = page.locator("#site-nav-list a:visible");
+    await expect(items.last()).toHaveText("Search");
+    // The open panel keeps the page's 16 px margin on the right, like the buttons above it.
+    const panel = await page.locator("#site-nav-list").boundingBox();
+    const viewport = page.viewportSize();
+    expect(Math.round((viewport?.width ?? 0) - ((panel?.x ?? 0) + (panel?.width ?? 0)))).toBe(16);
+    await items.last().click();
+    await expect(page).toHaveURL("/search/");
   });
 
   for (const colorScheme of ["light", "dark"] as const) {

@@ -17,12 +17,13 @@ import StatusTag from "../components/StatusTag.astro";
 import TechPill from "../components/TechPill.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import type { Locale } from "../i18n/locales";
-import { pagePaths } from "../i18n/routes";
+import { pagePaths, projectPath } from "../i18n/routes";
 import { ui } from "../i18n/ui";
 import { formatDate, isoDate } from "../lib/format";
 import { getGitHubData } from "../lib/github-data";
 import { statsKey } from "../lib/github";
 import type { SiteProject } from "../lib/site-projects";
+import { projectData } from "../lib/structured-data";
 
 interface Props {
   project: SiteProject;
@@ -47,10 +48,25 @@ const textLang = project.lang === locale ? undefined : project.lang;
   description={data.summary}
   {locale}
   route={{ page: "project", id }}
+  socialTitle={data.title}
+  structuredData={projectData(
+    locale,
+    {
+      id,
+      title: data.title,
+      summary: data.summary,
+      repo: data.repo,
+      stack: data.stack,
+      path: projectPath(locale, id),
+      lang: project.lang,
+    },
+    { home: ui[locale].nav.home, projects: ui[locale].nav.projects },
+  )}
 >
   <article data-tone={data.tone} class="pt-8 sm:pt-12">
     <a
       href={pagePaths[locale].projects}
+      data-pagefind-ignore="all"
       class="inline-flex h-8 items-center gap-1 text-sm text-muted no-underline visited:text-muted hover:text-text"
     >
       <span aria-hidden="true">←</span> {t.allProjects}
@@ -58,14 +74,18 @@ const textLang = project.lang === locale ? undefined : project.lang;
 
     <div class="mt-6 grid gap-8 md:grid-cols-2 md:items-center md:gap-10">
       <header>
-        <StatusTag status={data.status} {locale} />
+        <div data-pagefind-ignore="all">
+          <StatusTag status={data.status} {locale} />
+        </div>
         <h1 class="mt-4 text-h2 font-medium tracking-[-0.02em]">{data.title}</h1>
-        <p class="mt-1 font-mono text-sm text-muted">{data.repo}</p>
+        <p class="mt-1 font-mono text-sm text-muted" data-pagefind-ignore="all">
+          {data.repo}
+        </p>
         <p lang={textLang} class="mt-4 text-lead">
           {lead}
         </p>
         {textLang && <p class="mt-2 text-sm text-muted">{t.descriptionFromGitHub}</p>}
-        <div class="mt-6 flex flex-wrap gap-2.5">
+        <div class="mt-6 flex flex-wrap gap-2.5" data-pagefind-ignore="all">
           <a
             href={repositoryUrl}
             class="inline-flex h-10 items-center rounded-full bg-brand px-4.5 text-sm font-medium text-on-brand no-underline transition-colors visited:text-on-brand hover:bg-brand-hover"
@@ -157,7 +177,7 @@ const textLang = project.lang === locale ? undefined : project.lang;
               </dd>
             </div>
           )}
-          <div>
+          <div data-pagefind-ignore="all">
             <dt class="text-sm font-medium">{t.source}</dt>
             <dd class="mt-1.5 font-mono text-sm">
               <a href={repositoryUrl}>{data.repo}</a>
@@ -166,10 +186,15 @@ const textLang = project.lang === locale ? undefined : project.lang;
         </dl>
         <!--
           What comes from GitHub, apart from what the project file says, so the
-          note at the end clearly speaks about this block only.
+          note at the end clearly speaks about this block only. Out of the
+          search index: figures and dates, not words anyone searches for.
         -->
         {stats && (
-          <section aria-labelledby="on-github" class="mt-6 border-t border-border pt-6">
+          <section
+            aria-labelledby="on-github"
+            class="mt-6 border-t border-border pt-6"
+            data-pagefind-ignore="all"
+          >
             <h2 id="on-github" class="mb-4 font-mono text-xs text-muted">
               {t.onGitHub}
             </h2>

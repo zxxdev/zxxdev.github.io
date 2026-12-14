@@ -58,6 +58,11 @@ jobs:
       - name: Install the browser
         run: pnpm exec playwright install --with-deps chromium
 
+      # Each page's preview image for social networks, drawn from its title and description
+      # with the browser just installed (scripts/social-images.ts). Before the tests, which check them.
+      - name: Social images
+        run: pnpm social-images
+
       - name: End-to-end and accessibility tests
         run: pnpm test:e2e
 
