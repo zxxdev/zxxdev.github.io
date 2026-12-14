@@ -84,7 +84,16 @@ Today:
   the page says which one it shows and from when. The site rebuilds every day, so a new repository
   appears by the next day.
 - An About page with links to its sections, which mark the one being read, and the Azure exams
-  passed.
+  passed, and a Contact page: everything goes through GitHub, and security problems through its
+  private reporting.
+- Search with [Pagefind](https://pagefind.app/): an index of the built pages, made by `pnpm build`
+  and served as static files, so there is no search server. Each language searches its own pages, a
+  search can be linked (`/search/?q=lua`), and only the main content of each page is indexed
+  ([ADR 0009](docs/adr/0009-search-and-sharing-without-a-server.md)).
+- For search engines and social networks: a sitemap with every page in both languages, a
+  `robots.txt` that points to it, structured data (schema.org) on the home, About, Contact and project
+  pages, and a 1200 × 630 preview image for every page, drawn after the build from the page's own
+  title and description.
 - Automatic checks on every pull request: lint, formatting, type checking, unit tests, a dependency
   audit, a security scan and a full build; then the built site in a real browser (end-to-end and
   accessibility tests) and Lighthouse, which fails the pull request if a score drops under 95.
@@ -93,14 +102,14 @@ Today:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/home-mobile-dark.png">
-  <img src="docs/images/home-mobile-light.png" width="260" alt="The home page on a 360 px phone with the menu open: a panel under the Menu button lists Home, Projects and About, over the headline and the buttons.">
+  <img src="docs/images/home-mobile-light.png" width="260" alt="The home page on a 360 px phone with the menu open: a panel under the Menu button lists Home, Projects, About, Contact and Search, over the headline and the buttons.">
 </picture>
 
 <sub>The home page on a 360 px wide phone, the narrowest the site is designed for, with the menu
 open.</sub>
 
-Coming next (see [roadmap](#limitations-and-roadmap)): search, a sitemap and social preview
-images.
+Coming next (see [roadmap](#limitations-and-roadmap)): short notes on the projects' technical
+decisions, with an RSS feed.
 
 ## How it works
 
@@ -134,19 +143,20 @@ More detail, including how a page is put together: [docs/architecture.md](docs/a
 
 ## Technical decisions
 
-| Decision                                   | Why                                                                                           | Record                                                        |
-| ------------------------------------------ | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| Astro with static output                   | A content site needs HTML, not a running server: faster, cheaper and with less to secure.     | [ADR 0001](docs/adr/0001-use-astro-for-a-static-site.md)      |
-| Design tokens and themes                   | Colours are named and defined once; pages use names, so dark mode needs no extra classes.     | [ADR 0002](docs/adr/0002-design-tokens-and-theme.md)          |
-| Self-hosted fonts                          | No request to a font server: the visitor's IP stays here and nothing else must be online.     | [ADR 0002](docs/adr/0002-design-tokens-and-theme.md)          |
-| Sharp look, one colour per project kind    | Nothing blurred, and colour that means something instead of decoration.                       | [ADR 0003](docs/adr/0003-sharp-redesign-and-project-tones.md) |
-| GitHub data at build time, with a fallback | No API limit or token in the visitor's browser, and a GitHub outage never stops a deployment. | [ADR 0005](docs/adr/0005-github-data-at-build-time.md)        |
-| Projects as Markdown with a schema         | Adding a project is adding a file, and a broken file stops the build instead of the page.     | [ADR 0004](docs/adr/0004-projects-as-a-content-collection.md) |
-| English where it was, Spanish under `/es/` | No link already shared breaks, and each language can be linked and indexed on its own.        | [ADR 0007](docs/adr/0007-spanish-and-english.md)              |
-| Badges measured on the published build     | They describe the site visitors get, daily rebuilds included, and nobody writes a number.     | [ADR 0008](docs/adr/0008-browser-tests-and-quality-badges.md) |
-| Strict TypeScript                          | Mistakes such as a possibly missing value are caught when building, not by a visitor.         | —                                                             |
-| Actions pinned by commit SHA               | A tag can be moved to different code; a commit SHA cannot.                                    | —                                                             |
-| 7-day release cooldown for dependencies    | A hijacked version is usually caught and removed before a week has passed.                    | [Dependency security](#dependency-security)                   |
+| Decision                                   | Why                                                                                                          | Record                                                           |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
+| Astro with static output                   | A content site needs HTML, not a running server: faster, cheaper and with less to secure.                    | [ADR 0001](docs/adr/0001-use-astro-for-a-static-site.md)         |
+| Design tokens and themes                   | Colours are named and defined once; pages use names, so dark mode needs no extra classes.                    | [ADR 0002](docs/adr/0002-design-tokens-and-theme.md)             |
+| Self-hosted fonts                          | No request to a font server: the visitor's IP stays here and nothing else must be online.                    | [ADR 0002](docs/adr/0002-design-tokens-and-theme.md)             |
+| Sharp look, one colour per project kind    | Nothing blurred, and colour that means something instead of decoration.                                      | [ADR 0003](docs/adr/0003-sharp-redesign-and-project-tones.md)    |
+| GitHub data at build time, with a fallback | No API limit or token in the visitor's browser, and a GitHub outage never stops a deployment.                | [ADR 0005](docs/adr/0005-github-data-at-build-time.md)           |
+| Projects as Markdown with a schema         | Adding a project is adding a file, and a broken file stops the build instead of the page.                    | [ADR 0004](docs/adr/0004-projects-as-a-content-collection.md)    |
+| English where it was, Spanish under `/es/` | No link already shared breaks, and each language can be linked and indexed on its own.                       | [ADR 0007](docs/adr/0007-spanish-and-english.md)                 |
+| Badges measured on the published build     | They describe the site visitors get, daily rebuilds included, and nobody writes a number.                    | [ADR 0008](docs/adr/0008-browser-tests-and-quality-badges.md)    |
+| Search and sharing made at build time      | Pagefind's static index, a sitemap endpoint and images drawn after the build: no server, one new dependency. | [ADR 0009](docs/adr/0009-search-and-sharing-without-a-server.md) |
+| Strict TypeScript                          | Mistakes such as a possibly missing value are caught when building, not by a visitor.                        | —                                                                |
+| Actions pinned by commit SHA               | A tag can be moved to different code; a commit SHA cannot.                                                   | —                                                                |
+| 7-day release cooldown for dependencies    | A hijacked version is usually caught and removed before a week has passed.                                   | [Dependency security](#dependency-security)                      |
 
 All records: [docs/adr](docs/adr/README.md).
 
@@ -165,7 +175,7 @@ All records: [docs/adr](docs/adr/README.md).
 | End-to-end tests      | Playwright, desktop and phone: menu, project cards, skip link, page not found, project filter, theme and language switches, home page redirect            | Every pull request and every deployment  |
 | Phone layout          | Playwright: every page at 360 px wide, with no sideways scrolling                                                                                         | Every pull request and every deployment  |
 | Accessibility         | axe on every page, in light and dark theme, against WCAG 2.0 to 2.2, levels A and AA                                                                      | Every pull request and every deployment  |
-| Lighthouse            | Lighthouse CI on seven pages that cover every template, median of three runs: fails under 95 in any category                                              | Every pull request (measured on deploys) |
+| Lighthouse            | Lighthouse CI on nine pages that cover every template, median of three runs: fails under 95 in any category                                               | Every pull request (measured on deploys) |
 
 **What the badges measure.** Every deployment runs the tests and Lighthouse on the build it is
 about to publish and writes the badges into the site, under
@@ -189,21 +199,22 @@ audits, not that every visitor gets the same speed. Only Chromium is tested.
 
 Requirements: Node.js 26 and pnpm 12 (the exact version is pinned in `package.json`).
 
-| Command                             | What it does                                       |
-| ----------------------------------- | -------------------------------------------------- |
-| `pnpm install --frozen-lockfile`    | Installs exactly the versions in `pnpm-lock.yaml`. |
-| `pnpm dev`                          | Starts a local server with live reload.            |
-| `pnpm lint`                         | Runs ESLint.                                       |
-| `pnpm format` / `pnpm format:check` | Formats the code, or only checks it.               |
-| `pnpm check`                        | Type checks the TypeScript and Astro files.        |
-| `pnpm test`                         | Runs the unit tests (Vitest).                      |
-| `pnpm build`                        | Builds the site into `dist/`.                      |
-| `pnpm preview`                      | Serves the built site locally.                     |
-| `pnpm test:e2e`                     | Runs the browser tests on the build (Playwright).  |
-| `pnpm lighthouse`                   | Scores seven pages of the build (Lighthouse CI).   |
-| `pnpm lighthouse:badges`            | Turns the Lighthouse results into badge files.     |
-| `pnpm screenshots`                  | Remakes the screenshots from the running preview.  |
-| `pnpm github:snapshot`              | Refreshes the saved copy of GitHub data.           |
+| Command                             | What it does                                            |
+| ----------------------------------- | ------------------------------------------------------- |
+| `pnpm install --frozen-lockfile`    | Installs exactly the versions in `pnpm-lock.yaml`.      |
+| `pnpm dev`                          | Starts a local server with live reload.                 |
+| `pnpm lint`                         | Runs ESLint.                                            |
+| `pnpm format` / `pnpm format:check` | Formats the code, or only checks it.                    |
+| `pnpm check`                        | Type checks the TypeScript and Astro files.             |
+| `pnpm test`                         | Runs the unit tests (Vitest).                           |
+| `pnpm build`                        | Builds the site into `dist/`.                           |
+| `pnpm preview`                      | Serves the built site locally.                          |
+| `pnpm test:e2e`                     | Runs the browser tests on the build (Playwright).       |
+| `pnpm lighthouse`                   | Scores nine pages of the build (Lighthouse CI).         |
+| `pnpm lighthouse:badges`            | Turns the Lighthouse results into badge files.          |
+| `pnpm screenshots`                  | Remakes the screenshots from the running preview.       |
+| `pnpm github:snapshot`              | Refreshes the saved copy of GitHub data.                |
+| `pnpm social-images`                | Draws each page's social preview image into `dist/og/`. |
 
 The browser tests and Lighthouse need a build first (`pnpm build`) and Chromium
 (`pnpm exec playwright install chromium`); both start the preview server themselves.
@@ -288,13 +299,18 @@ days. When a security fix cannot wait, the exception is added explicitly
 
 Done so far: the pipeline (checks and deployment), the visual design, the home and about pages, the
 projects with their own pages, GitHub data with a saved fallback, the English and Spanish versions,
-and browser, accessibility and Lighthouse checks with their badges. Planned, in order (they are
-also in [progress.yml](progress.yml), as not done):
+browser, accessibility and Lighthouse checks with their badges, and search, the sitemap, structured
+data, social preview images and the contact page. Planned next (also in
+[progress.yml](progress.yml), as not done):
 
-1. Search with Pagefind, a sitemap, social preview images and a contact page.
-2. Notes: short articles about the projects' technical decisions, with an RSS feed.
+1. Notes: short articles about the projects' technical decisions, with an RSS feed.
 
 Known limitations today:
+
+- Search needs JavaScript (Pagefind runs in the browser). Without it, the search form and the
+  header's search link are hidden and the search page points to the project list.
+- The social preview images are drawn by a script after the build, so a plain `pnpm build` gives
+  pages whose images are missing until `pnpm social-images` runs (CI and the deployment run both).
 
 - On Spanish pages, what comes from GitHub stays in English: the descriptions of projects without a
   project file (marked as English for screen readers) and the captions on generated covers.
@@ -311,7 +327,7 @@ Known limitations today:
   documentation instead.
 - The browser tests run in Chromium only (desktop and a phone-sized screen), not in Firefox or
   Safari.
-- Lighthouse scores seven pages, one or two per template, not every project page; axe does check
+- Lighthouse scores nine pages, one or two per template, not every project page; axe does check
   every page.
 - The badges show the last deployment. They are drawn by shields.io and cached there for a few
   minutes; if it is down, the README shows broken images, while the site is not affected.

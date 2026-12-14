@@ -16,7 +16,8 @@ flowchart LR
     T -->|red| A
     T -->|green| D[Squash merge to main]
     D --> E[deploy.yml]
-    E -->|astro build| F[dist/]
+    E -->|astro build,<br/>pagefind| F[dist/]
+    F -->|social-images| F
     F -->|tests, Lighthouse,<br/>roadmap-badges| Q[dist/quality/]
     Q -->|upload artifact| G[GitHub Pages]
     A -.->|pull request, push to main, weekly| H[codeql.yml]
@@ -25,8 +26,12 @@ flowchart LR
 - `ci.yml` runs on every pull request, on every push to `main` and once a week, because new
   vulnerabilities are published after dependencies are installed. Its first job checks the code
   and builds the site; the second one, "Browser tests and Lighthouse", takes that same build and
-  runs the Playwright tests, axe and Lighthouse CI against `astro preview`
+  draws the social images (`pnpm social-images`), then runs the Playwright tests, axe and
+  Lighthouse CI against `astro preview`
   ([ADR 0008](adr/0008-browser-tests-and-quality-badges.md)).
+- `pnpm build` is `astro build` and then Pagefind, which reads the built pages and writes the
+  search index into `dist/pagefind/`. The social images go into `dist/og/` after it, because they
+  need a browser ([ADR 0009](adr/0009-search-and-sharing-without-a-server.md)).
 - Before publishing, `deploy.yml` runs the unit and browser tests again on the build it is about to
   publish (a failure stops the deployment), measures it with Lighthouse, and writes the badges and
   the progress report into `dist/quality/`, which is published with the site.
