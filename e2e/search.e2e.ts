@@ -48,7 +48,8 @@ test.describe("search", () => {
     page,
   }) => {
     await page.goto("/search/?q=search");
-    await expect(page.getByRole("status")).not.toHaveText("Searching…");
+    // Wait for the answer itself: the status starts empty, before the script has run.
+    await expect(page.getByRole("status")).toContainText("for “search”");
     const hrefs = await page
       .locator("[data-search-results] a")
       .evaluateAll((all) => all.map((a) => a.getAttribute("href")));
