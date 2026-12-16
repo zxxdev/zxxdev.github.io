@@ -132,7 +132,7 @@ export function projectData(
 
 /**
  * The text of the <script type="application/ld+json"> element. Every "<" is
- * written as <, which JSON reads as the same character: a project summary
+ * written as its Unicode escape, which JSON reads as the same character: a summary
  * that contained "</script>" could otherwise end the element early.
  */
 export function structuredDataScript(nodes: readonly StructuredData[]): string {

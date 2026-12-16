@@ -138,6 +138,11 @@ const t = ui[locale].search;
       const run = ++latest;
       const trimmed = query.trim();
       empty.hidden = true;
+      // The words go in the address, so what is on screen is what a copied link or a reload shows.
+      const url = new URL(window.location.href);
+      if (trimmed) url.searchParams.set("q", trimmed);
+      else url.searchParams.delete("q");
+      history.replaceState(null, "", url);
       if (trimmed === "") {
         status.textContent = "";
         list.replaceChildren();
@@ -192,14 +197,10 @@ const t = ui[locale].search;
       timer = setTimeout(() => void show(input.value), 250);
     });
 
-    // Enter searches at once and puts the words in the address, so the search can be linked.
+    // Enter searches at once, without reloading the page.
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       clearTimeout(timer);
-      const url = new URL(window.location.href);
-      if (input.value.trim()) url.searchParams.set("q", input.value.trim());
-      else url.searchParams.delete("q");
-      history.replaceState(null, "", url);
       void show(input.value);
     });
 

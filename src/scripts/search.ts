@@ -39,7 +39,7 @@ export function searchMessage(
   return template
     .replace("{count}", String(count))
     .replace("{shown}", String(shown))
-    .replace("{query}", query);
+    .replace("{query}", () => query); // "$&" typed by a visitor stays as typed
 }
 
 const entities: Readonly<Record<string, string>> = {

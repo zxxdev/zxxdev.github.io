@@ -41,7 +41,7 @@ with Playwright**, already installed for the browser tests, with the site's own 
   `astro build && pagefind --site dist`. Only the `<main>` of a page is indexed
   (`data-pagefind-body`), so the menu and footer do not match every search; the search page and the
   "page not found" page are left out. The search page loads Pagefind's script from `/pagefind/` on
-  the first search and shows at most ten results; excerpts are rebuilt as text and `<mark>` only, so
+  the first search and shows at most twenty results; excerpts are rebuilt as text and `<mark>` only, so
   no indexed text can become markup.
 - **The sitemap is an endpoint**, with each page's versions in both languages and English as
   `x-default`, like the pages' own links. No `<lastmod>`: the site is rebuilt every day, and a date
@@ -55,7 +55,7 @@ with Playwright**, already installed for the browser tests, with the site's own 
 - **Structured data is written from typed functions** (`src/lib/structured-data.ts`): the site and
   the person on the home page, a profile page on About, a contact page, and source code with
   breadcrumbs on each project page. The person is the alias and the GitHub profile, nothing more.
-  Every `<` in the JSON is written as `<`, so no text can close the `<script>` element.
+  Every `<` in the JSON is written as its Unicode escape (U+003C), so no text can close the `<script>` element.
 
 ## Consequences
 

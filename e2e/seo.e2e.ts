@@ -5,6 +5,7 @@
  * touching this file.
  */
 import { expect, test } from "@playwright/test";
+import { socialImagePath } from "../src/lib/social-image";
 import { sitePages } from "./site";
 
 const site = "https://zxxdev.github.io";
@@ -56,9 +57,7 @@ test.describe("sharing a link", () => {
     }) => {
       await page.goto(path);
       const image = await page.locator('meta[property="og:image"]').getAttribute("content");
-      // Compared as text: built into a RegExp, the dots of the address would match anything.
-      expect(image?.startsWith(`${site}/og/`)).toBe(true);
-      expect(image).toMatch(/\.png$/);
+      expect(image).toBe(`${site}${socialImagePath(path)}`);
       await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", /.+/);
       await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
         "content",
