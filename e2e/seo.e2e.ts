@@ -56,7 +56,9 @@ test.describe("sharing a link", () => {
     }) => {
       await page.goto(path);
       const image = await page.locator('meta[property="og:image"]').getAttribute("content");
-      expect(image).toMatch(new RegExp(`^${site}/og/.+\\.png$`));
+      // Compared as text: built into a RegExp, the dots of the address would match anything.
+      expect(image?.startsWith(`${site}/og/`)).toBe(true);
+      expect(image).toMatch(/\.png$/);
       await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", /.+/);
       await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
         "content",
