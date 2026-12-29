@@ -32,3 +32,8 @@ overrides:
   # be made to run other commands on Windows (GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh).
   # Remove once ESLint itself requires 7.1.0 or later.
   cross-spawn: ^7.1.0
+  # svgo (used by Astro) still asks for css-select 6 and css-what 7. Those, and the
+  # domutils 3 they bring, have advisories fixed only in the next major versions
+  # (GHSA-42h4-gpjh-8xhf, GHSA-4x64-245j-54h4 and others). Remove once svgo moves.
+  css-select: ^7.0.0
+  css-what: ^8.1.0
