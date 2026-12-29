@@ -26,8 +26,8 @@
     "lighthouse:badges": "node scripts/lighthouse-badges.ts"
   },
   "dependencies": {
-    "@fontsource-variable/geist": "^5.3.0",
-    "@fontsource-variable/geist-mono": "^5.3.0",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.8",
     "tailwindcss": "^4.3.5"
@@ -38,7 +38,7 @@
     "@eslint/js": "^10.0.1",
     "@lhci/cli": "^0.16.1",
     "@playwright/test": "^1.65.1",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.12",
     "eslint": "^10.16.0",
     "eslint-plugin-astro": "^3.2.3",
     "pagefind": "1.6.0",
